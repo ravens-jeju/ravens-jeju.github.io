@@ -438,22 +438,35 @@ const PXK = '#1d1a2b', PXSKIN = ['#f2c096', '#dba072', '#b57a4e'], PXG = ['#2f7a
 const F3 = { R: '110101110101101', A: '010101111101101', V: '101101101101010', E: '111100110100111', N: '110101101101101', S: '011100010001110', J: '001001001101010', U: '101101101101111', '9': '111101111001111', '2': '110001010100111', '6': '111100111101111', K: '101101110101101', O: '111101101101111', G: '011100101101011', '!': '010010010000010' };
 /* 관중 한 명. 가끔 손을 들고, 가끔 깃발을 흔든다 */
 const pxFan = ({ R }, P0, box) => (x, y, n) => { const s = ['#7b46c8', '#9d6be0', '#f4f1fb', '#ff8c2e', '#4d8fe0', '#e8574a', '#ffd24a', '#5b3a96'][(R() * 8) | 0], k = PXSKIN[(R() * 3) | 0], h = ['#2a2229', '#5b3722', '#5f2f96', '#1c1926'][(R() * 4) | 0], up = R() < .22; box(x, y - 4, 4, 1, h); box(x, y - 3, 4, 2, k); P0(x, y - 3, h); box(x - 1, y - 1, 6, 4, s); P0(x - 1, y - 1, PXK); P0(x + 4, y - 1, PXK); if (up) { P0(x - 1, y - 2, k); P0(x - 1, y - 3, k); P0(x + 4, y - 2, k); P0(x + 4, y - 3, k); } if (n % 13 === 0) { box(x + 5, y - 7, 1, 6, '#f4f1fb'); box(x + 6, y - 7, 5, 3, '#7b46c8'); P0(x + 8, y - 6, '#ffffff'); } };
+/* 계절: 한국 시간의 달로 정한다. 0 봄, 1 여름, 2 가을, 3 겨울 */
+const seaOf = m => m < 2 || m > 10 ? 3 : (m - 2) / 3 | 0; let seaTry = null; const seaNow = () => seaTry ?? seaOf(new Date(Date.now() + 324e5).getUTCMonth());
+const SEAG = [['#3d8a45', '#52a24e', '#66b758', '#80c966', '#ffc1da'], PXG, ['#6f7436', '#87853e', '#9d9748', '#b3a854', '#dcc46a'], ['#7488a8', '#94a8c4', '#adbed6', '#c1cfe3', '#f4f8fd'], PXG];
+const SEAE = [PXE, PXE, ['#7f4a30', '#9c5f3a', '#b87848', '#cf9159', '#e6b375'], ['#6f5148', '#8b6a5c', '#a68372', '#c0a08e', '#eef2f8'], PXE];
+const SEASKY = [['#5d6fc0', '#7d8ad2', '#a29fe0', '#c8b0e4', '#e8bfdc', '#f8cfd4', '#ffe3d0'], ['#1f63b8', '#2f7ecb', '#4598dc', '#62b0e8', '#85c7f0', '#aadcf5', '#d2effa'], ['#3b2f73', '#553a8c', '#7a4a9c', '#a85a9a', '#d9738a', '#f39a78', '#ffc27a'], ['#4d5a86', '#66749e', '#8290b4', '#9eabc8', '#b9c4da', '#d2dae8', '#e8edf5']]; SEASKY[4] = SEASKY[2]; /* 4는 하이라이트에 쓰는 노을 야구장 */
+const SEACL = [['#e3a9cf', '#fff4f8', '#f3c3dc', '#ffffff'], ['#a9cdea', '#ffffff', '#c6e0f4', '#ffffff'], ['#c96a94', '#ffd9c2', '#e58a9a', '#ffeedd'], ['#8f9cb8', '#dfe6f0', '#a9b5cc', '#f4f7fb']]; SEACL[4] = SEACL[2];
+/* 나무 색: 테두리 쪽부터 밝은 쪽까지. 벚나무, 푸른 나무, 단풍, 눈 쌓인 나무 */
+const SEAT = [['#a84d7c', '#dd84ad', '#f4aecb', '#ffd9e8'], ['#1f4d33', '#2c6a3f', '#3f8f49', '#6cbb58'], ['#8a2f22', '#c4502c', '#e27a30', '#f7b545'], ['#33475a', '#4d6a72', '#c9d6e6', '#ffffff']];
 const parkBack = {}, PARKH = 207;
-function park(pr) {
-  if (parkBack[pr ? 1 : 0]) return parkBack[pr ? 1 : 0]; const W = 240, H = 138, b = dotBoard(W, H, 9), { D, R, put, rect } = b, C = {}, c = a => C[a] ||= pal32([a])[0], P0 = (i, j, a) => put(Math.round(i), Math.round(j), c(a)), box = (i, j, w, h, a) => rect(i, j, w, h, c(a)), fan = pxFan(b, P0, box), K = PXK, G = PXG, E = PXE;
+function park(pr, hi) {
+  const sn = hi ? 4 : seaNow(), key = sn * 2 + (pr ? 1 : 0); if (parkBack[key]) return parkBack[key]; const W = 240, H = 138, b = dotBoard(W, H, 9), { D, R, put, rect } = b, C = {}, c = a => C[a] ||= pal32([a])[0], P0 = (i, j, a) => put(Math.round(i), Math.round(j), c(a)), box = (i, j, w, h, a) => rect(i, j, w, h, c(a)), fan = pxFan(b, P0, box), K = PXK, G = SEAG[sn], E = SEAE[sn];
   /* 해 질 녘 하늘: 색을 층층이 쌓고 경계만 점으로 섞는다 */
-  const sky = ['#3b2f73', '#553a8c', '#7a4a9c', '#a85a9a', '#d9738a', '#f39a78', '#ffc27a']; for (let j = 0; j < 80; j++) for (let i = 0; i < W; i++) { const v = j / 9, k = Math.min(6, v | 0), f = v - k; P0(i, j, sky[Math.min(6, k + (f > .78 && (i + j) & 1 || f > .9 && (i & 1) ? 1 : 0))]); }
-  for (let n = 0; n < 26; n++) { const i = R() * W | 0, j = R() * 24 | 0; P0(i, j, n % 3 ? '#b9a6e8' : '#ffffff'); if (n % 7 === 0) { P0(i - 1, j, '#8f7ad0'); P0(i + 1, j, '#8f7ad0'); P0(i, j - 1, '#8f7ad0'); P0(i, j + 1, '#8f7ad0'); } }
-  const cloud = (x, y, l) => { l.forEach((w, r) => { const s = x - w / 2 | 0; box(s, y + r * 2, w, 2, r === l.length - 1 ? '#c96a94' : '#ffd9c2'); box(s, y + r * 2, w, 1, r === l.length - 1 ? '#e58a9a' : '#ffeedd'); }); }; cloud(52, 28, [12, 24, 34, 28]); cloud(196, 18, [10, 20, 30, 24]); cloud(150, 38, [8, 18, 14]);
+  const sky = SEASKY[sn]; for (let j = 0; j < 80; j++) for (let i = 0; i < W; i++) { const v = j / 9, k = Math.min(6, v | 0), f = v - k; P0(i, j, sky[Math.min(6, k + (f > .78 && (i + j) & 1 || f > .9 && (i & 1) ? 1 : 0))]); }
+  for (let n = 0; n < (sn === 2 || sn === 4 ? 26 : 0); n++) { const i = R() * W | 0, j = R() * 24 | 0; P0(i, j, n % 3 ? '#b9a6e8' : '#ffffff'); if (n % 7 === 0) { P0(i - 1, j, '#8f7ad0'); P0(i + 1, j, '#8f7ad0'); P0(i, j - 1, '#8f7ad0'); P0(i, j + 1, '#8f7ad0'); } }
+  const cloud = (x, y, l) => { l.forEach((w, r) => { const s = x - w / 2 | 0; box(s, y + r * 2, w, 2, r === l.length - 1 ? SEACL[sn][0] : SEACL[sn][1]); box(s, y + r * 2, w, 1, r === l.length - 1 ? SEACL[sn][2] : SEACL[sn][3]); }); }; cloud(52, 28, [12, 24, 34, 28]); cloud(196, 18, [10, 20, 30, 24]); cloud(150, 38, [8, 18, 14]);
+  /* 여름에는 해와 뭉게구름, 바다가 보인다 */
+  if (sn === 1) { for (let j = -10; j <= 10; j++) for (let i = -10; i <= 10; i++) { const d = Math.hypot(i, j); if (d < 9.5) P0(92 + i, 14 + j, d > 7.5 ? '#ffe08a' : '#fff6cf'); } cloud(214, 38, [12, 22, 30, 38, 34]); cloud(24, 44, [10, 20, 32, 28]); for (let j = 64; j < 74; j++) for (let i = 0; i < W; i++) P0(i, j, j === 64 ? '#bfeaf2' : (i * 3 + j * 7) % 23 < 3 ? '#8fdcea' : j < 68 ? '#2f8fc4' : '#37a8c9'); }
   /* 한라산과 오름 */
-  for (let i = 0; i < W; i++) { const a = 9 + 5 * Math.sin(i / 17) + 3 * Math.sin(i / 7 + 2); for (let j = 0; j < a; j++) P0(i, 72 - j, j > a - 2 ? '#8a5aa0' : '#6d4a8c'); let m = 34 * Math.exp(-(((i - 132) / 56) ** 2)) + 5 + jag(i >> 2, 3) * .8; if (i > 123 && i < 141) m -= 2.5; for (let j = 0; j < m; j++) { const y = 73 - j, lit = i < 130 + (j % 5) - j * .15; P0(i, y, j > m - 1.5 ? K : j > m - 4 && m > 24 ? (lit ? '#ffffff' : '#c3b4e6') : lit ? (i + j) % 11 < 2 ? '#5a4a96' : '#4a3d82' : (i + j * 2) % 13 < 2 ? '#2f2658' : '#382e68'); } }
+  const HL = [['#7fa36a', '#a9c97f', '#6a7fb4', '#5a6ea4', '#46588c', '#3c4c7e'], ['#3f8f5a', '#63b36c', '#3f7f8a', '#33707e', '#285a6c', '#214e60'], ['#a8683a', '#cf9048', '#7a4a7c', '#63396c', '#46285c', '#3a214e'], ['#a9b7cc', '#dfe7f2', '#8a98b8', '#73819f', '#5e6b8c', '#515d7c'], ['#6d4a8c', '#8a5aa0', '#5a4a96', '#4a3d82', '#382e68', '#2f2658']][sn], snow = [3, 0, 0, 22, 3][sn];
+  for (let i = 0; i < W; i++) { const a = 9 + 5 * Math.sin(i / 17) + 3 * Math.sin(i / 7 + 2); for (let j = 0; j < a; j++) P0(i, 72 - j, j > a - 2 ? HL[1] : HL[0]); let m = 34 * Math.exp(-(((i - 132) / 56) ** 2)) + 5 + jag(i >> 2, 3) * .8; if (i > 123 && i < 141) m -= 2.5; for (let j = 0; j < m; j++) { const y = 73 - j, lit = i < 130 + (j % 5) - j * .15; P0(i, y, j > m - 1.5 ? K : snow && j > m - 1 - snow - jag(i, j) * 1.5 && m > (sn === 3 ? 13 : 26) ? (lit ? '#ffffff' : '#c3cbe6') : lit ? (i + j) % 11 < 2 ? HL[2] : HL[3] : (i + j * 2) % 13 < 2 ? HL[5] : HL[4]); } }
   /* 연습장: 하늘과 한라산은 구장과 같고, 관중석 자리에 나무, 돌담, 그물 타격장이 선다 */
   if (pr) {
-    const T = ['#1f3d33', '#2c5a3f', '#3c7a49', '#58a052'], N = '#cfc4e6', M = ['#25607a', '#2f7f8f', '#3f9f9f', '#6fc7b4'];
+    const T = SEAT[sn], N = '#cfc4e6', M = ['#25607a', '#2f7f8f', '#3f9f9f', '#6fc7b4'];
     /* 나무: 동그란 덩어리를 겹쳐 그린다 */
     for (let q = 0; q < 2; q++) for (let n = -1; n < 15; n++) { const cx = n * 17 + (q ? 8 : 0) + jag(n, q) * 2, cy = (q ? 76 : 70) + jag(n * 3, q) * 2, r = q ? 10 : 11; for (let j = -r - 1; j <= 24; j++) for (let i = -r - 1; i <= r + 1; i++) { const d = Math.hypot(i, Math.min(0, j)) + jag(cx + i, cy + j) * .5; if (d > r + .9) continue; P0(cx + i, cy + j, d > r - .4 ? K : i + j < -r * .75 ? T[3] : i + j < -1 ? T[2] : (i * 2 + j) % 7 === 0 ? T[2] : T[1]); } }
+    if (sn === 1) for (let n = 0; n < 9; n++) { const x = 60 + n * 14 + jag(n, 3), y = 74 + jag(n, 1) * 3; box(x, y, 3, 3, '#e8574a'); P0(x, y, '#ffb3a0'); } /* 여름 꽃 */
     /* 돌담: 구멍 난 현무암 */
     box(0, 83, W, 13, K); for (let r = 0; r < 3; r++) for (let i = -(r & 1) * 6; i < W; ) { const w = 8 + (R() * 7 | 0), y = 84 + r * 4, a = ['#5a5768', '#6b667c', '#4b485a'][R() * 3 | 0]; box(i, y, w - 1, 3, a); box(i, y, w - 2, 1, '#8f8a9e'); if (R() < .6) P0(i + 2 + (R() * (w - 5) | 0), y + 1, K); i += w; }
+    if (sn === 3) { for (let i = 0; i < W; i++) box(i, 82 - (jag(i >> 1, 4) > 0 ? 1 : 0), 1, 3, '#ffffff'); } else if (sn !== 1) for (let i = 2; i < W; i += 3) { const y = 95 + jag(i, 2); if (sn === 0) { box(i, y - 3, 2, 2, '#ffe14d'); P0(i, y - 1, '#5a9a3c'); P0(i, y - 4, '#fff3a0'); } else { box(i, y - 6, 1, 6, '#c9a56a'); box(i, y - 9, 2, 4, '#f6e6c8'); } } /* 봄은 유채꽃, 가을은 억새, 겨울은 담 위의 눈 */
     /* 조명등 */
     [58, 180].forEach(x => { box(x, 26, 3, 60, K); box(x + 1, 26, 1, 60, '#8f8a9e'); box(x - 7, 20, 17, 8, K); for (let q = 0; q < 3; q++) { box(x - 6 + q * 5, 21, 5, 6, '#ffb84a'); box(x - 5 + q * 5, 22, 3, 4, '#fff6cf'); } });
     /* 바닥: 흙 위에 인조 잔디 타석이 세 줄 깔려 있다 */
@@ -473,6 +486,9 @@ function park(pr) {
     [[6, 126], [40, 131], [66, 104], [172, 103], [201, 130], [228, 124], [118, 101]].forEach(([x, y]) => ball(x, y)); [[52, 121], [184, 122]].forEach(([x, y]) => { box(x - 1, y + 7, 12, 3, K); box(x, y + 7, 10, 2, '#d9852b'); for (let q = 0; q < 8; q++) { const w = 1 + (q >> 1); box(x + 4 - w, y + q, w * 2 + 2, 1, K); box(x + 5 - w, y + q, w * 2, 1, q === 3 || q === 4 ? '#ffffff' : '#ff8a3d'); } });
   } else {  /* 관중석 */
   box(0, 57, W, 28, '#38334e'); box(0, 56, W, 1, K); box(0, 57, W, 2, '#8f8a9e'); box(0, 59, W, 1, K); let nf = 1; for (let r = 0; r < 4; r++) { const y = 65 + r * 6; box(0, y + 2, W, 1, '#4a4463'); for (let i = 2 + (r & 1) * 3; i < W - 4; i += 7) if (i % 60 > 4 && R() < .92) fan(i, y, nf++); } for (let i = 0; i < W; i += 60) { box(i, 59, 4, 27, '#6b667c'); box(i, 59, 1, 27, K); box(i + 4, 59, 1, 27, K); for (let j = 62; j < 85; j += 4) box(i + 1, j, 3, 1, '#c9c3d6'); }
+  /* 관중석 뒤로 계절 나무가 보인다 */
+  if (sn < 4) { const T = SEAT[sn], tr = (cx, cy, r) => { for (let j = -r - 1; cy + j < 56; j++) for (let i = -r - 1; i <= r + 1; i++) { const d = Math.hypot(i, Math.min(0, j)) + jag(cx + i, cy + j) * .5; if (d <= r + .9) P0(cx + i, cy + j, d > r - .3 ? K : i + j < -r * .75 ? T[3] : i + j < 0 ? T[2] : (i * 2 + j) % 7 === 0 ? T[2] : T[1]); } }; [[40, 53, 6], [52, 51, 8], [66, 54, 6], [178, 54, 6], [190, 51, 8], [202, 53, 6], [230, 52, 7]].forEach(q => tr(...q)); }
+  if (sn === 3) for (let i = 0; i < W; i++) box(i, 55 - (jag(i >> 1, 2) > 0 ? 1 : 0), 1, 3, '#ffffff');
   /* 조명탑 */
   [12, 206].forEach(x => { box(x + 9, 24, 4, 36, K); box(x + 10, 24, 2, 36, '#8f8a9e'); for (let j = 28; j < 58; j += 5) box(x + 10, j, 2, 1, '#5a5768'); box(x, 5, 22, 20, K); for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { box(x + 1 + q * 5, 6 + r * 6, 5, 6, '#ffb84a'); box(x + 2 + q * 5, 7 + r * 6, 3, 4, '#fff6cf'); P0(x + 2 + q * 5, 7 + r * 6, '#ffffff'); } });
   /* 담장 광고판 */
@@ -483,7 +499,10 @@ function park(pr) {
   for (let n = 0; n < 60; n++) { const i = R() * 236 | 0, j = 103 + R() * 30 | 0; if (Math.hypot((i - 120) / 119, (j - H - 4) / 31) < 1.08) continue; if (n % 3) { P0(i, j, G[4]); P0(i + 2, j, G[4]); P0(i + 1, j + 1, G[0]); } else { P0(i, j, G[0]); P0(i + 1, j - 1, G[1]); P0(i + 2, j, G[0]); } }
   for (let t = 0; t < 40; t++) [-1, 1].forEach(s => { if (R() < .06) return; const i = 120 + s * (44 + t * 1.75); P0(i, 114 + t * .6, '#fffdf6'); P0(i + 1, 114 + t * .6, '#d9d2dd'); });
   }
-  b.done(); const o = document.createElement('canvas'); o.width = 720; o.height = 414; const x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(b.c, 0, 0, 720, 414); return parkBack[pr ? 1 : 0] = o; /* 한 점을 세 칸으로 키워 둔다 */
+  /* 바닥과 하늘에 흩날리는 것: 꽃잎, 낙엽, 눈 */
+  const FL = [['#ffd0e2', '#ffffff', '#ff9ec4'], 0, ['#e2562c', '#f0a030', '#b8402a'], ['#ffffff', '#ffffff', '#e4ebf5']][sn]; if (FL) { for (let n = 0; n < [90, 0, 70, 130][sn]; n++) { const i = R() * W | 0, j = R() * (n % 3 ? 138 : 60) | 0, a = FL[n % 3]; P0(i, j, a); if (n % 2) P0(i + 1, j, a); if (sn === 2 && j > 98 || sn === 3 && n % 5 === 0) P0(i, j + 1, a); } }
+  if (sn === 3) for (let i = 0; i < W; i++) if (!pr && i % 30 > 1) P0(i, 82, '#ffffff');
+  b.done(); const o = document.createElement('canvas'); o.width = 720; o.height = 414; const x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(b.c, 0, 0, 720, 414); return parkBack[key] = o; /* 한 점을 세 칸으로 키워 둔다 */
 }
 /* 참석한 선수가 구장에 나와 조금씩 걷다가 선다 */
 /* 홈에서는 헬멧에 이름을 쓴다. 글자가 뭉개지지 않게 캔버스를 화면 배율만큼 크게 잡고, 그림은 도트 그대로 키운다 */
@@ -502,11 +521,11 @@ function drawPark(cv, list, t, pr) {
 const svgUrl = s => 'data:image/svg+xml,' + encodeURIComponent(s);
 const emblem = () => svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96"><rect width="48" height="48" rx="9" fill="#5f2f96"/><text x="24" y="25" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="28" fill="#fff">' + (isR() ? 'R' : 'W') + '</text></svg>');
 /* 라인업 화면의 야구장: 240칸짜리 도트 그림. 캐릭터처럼 외곽선을 두르고 색을 몇 가지만 쓴다. 한 번 그려 --fld 에 넣는다 */
-let fieldOn = false;
+let fieldOn = -1;
 function fieldPaint() {
-  if (fieldOn) return; fieldOn = true; const W = 240, b = dotBoard(W, W, 77), { D, R, put, rect } = b, C = {}, c = a => C[a] ||= pal32([a])[0], P0 = (i, j, a) => put(Math.round(i), Math.round(j), c(a)), box = (i, j, w, h, a) => rect(i, j, w, h, c(a)), HX = 120, HY = 208, INK2 = PXK, fan = pxFan(b, P0, box), skin = PXSKIN;
+  const sn = seaNow(); if (fieldOn === sn) return; fieldOn = sn; const W = 240, b = dotBoard(W, W, 77), { D, R, put, rect } = b, C = {}, c = a => C[a] ||= pal32([a])[0], P0 = (i, j, a) => put(Math.round(i), Math.round(j), c(a)), box = (i, j, w, h, a) => rect(i, j, w, h, c(a)), HX = 120, HY = 208, INK2 = PXK, fan = pxFan(b, P0, box), skin = PXSKIN;
   const spr = (x, y, rows, pal) => rows.forEach((r, j) => [...r].forEach((k, i) => { if (pal[k]) P0(x + i, y + j, pal[k]); }));
-  const G = PXG, E = PXE, wallY = i => HY - Math.sqrt(197 * 197 - (i - HX) ** 2);
+  const G = SEAG[sn], E = SEAE[sn], ST = SEAT[sn], wallY = i => HY - Math.sqrt(197 * 197 - (i - HX) ** 2);
   /* 바탕: 잔디 줄무늬와 흙 */
   const dirt = (i, j) => { const dx = i - HX, m = Math.hypot(dx, j - 152) + jag(i, j) * .8, q = Math.abs(dx) + Math.abs(j - 152), h = Math.hypot(dx, j - 205) + jag(i, j) * .7, p = Math.hypot(dx, (j - 150) * 1.12); if (p < 9.5) return 2; if (h < 19) return 1; if (q < 42 + (jag(i, j) > 0 ? 1 : 0)) return 0; if (m < 71 && HY - j > Math.abs(dx) - 6) return 1; const l = Math.abs((HY - j) - Math.abs(dx)); return l < 5 && HY - j > 8 && HY - j < 60 ? 1 : 0; };
   for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
@@ -517,7 +536,7 @@ function fieldPaint() {
     D[j * W + i] = c(v);
   }
   /* 잔디 뭉치와 들꽃, 흙 자갈 */
-  for (let n = 0; n < 330; n++) { const i = 2 + R() * 236 | 0, j = 14 + R() * 222 | 0; if ([0, 1, 2].some(q => dirt(i + q, j) || dirt(i + q, j + 2)) || j < wallY(i) + 14) continue; const k = R(); if (k < .5) { P0(i, j, G[4]); P0(i + 2, j, G[4]); P0(i + 1, j + 1, G[0]); } else if (k < .84) { P0(i, j, G[1]); P0(i + 1, j - 1, G[1]); P0(i + 2, j, G[1]); P0(i + 1, j, G[0]); } else if (HY - j < Math.abs(i - HX)) { const f = ['#ffe066', '#ffffff', '#ff9ec4'][n % 3]; P0(i, j - 1, f); P0(i - 1, j, f); P0(i + 1, j, f); P0(i, j + 1, f); P0(i, j, '#ff8c2e'); } }
+  for (let n = 0; n < 330; n++) { const i = 2 + R() * 236 | 0, j = 14 + R() * 222 | 0; if ([0, 1, 2].some(q => dirt(i + q, j) || dirt(i + q, j + 2)) || j < wallY(i) + 14) continue; const k = R(); if (k < .5) { P0(i, j, G[4]); P0(i + 2, j, G[4]); P0(i + 1, j + 1, G[0]); } else if (k < .84) { P0(i, j, G[1]); P0(i + 1, j - 1, G[1]); P0(i + 2, j, G[1]); P0(i + 1, j, G[0]); } else if (HY - j < Math.abs(i - HX)) { const f = [['#ffe14d', '#ffe14d', '#ff9ec4'], ['#ffe066', '#ffffff', '#ff9ec4'], ['#f0a030', '#e2562c', '#f6e6c8'], ['#ffffff', '#e4ebf5', '#ffffff']][sn][n % 3]; P0(i, j - 1, f); P0(i - 1, j, f); P0(i + 1, j, f); P0(i, j + 1, f); P0(i, j, sn === 3 ? '#ffffff' : '#ff8c2e'); } }
   for (let n = 0; n < 120; n++) { const i = 40 + R() * 160 | 0, j = 82 + R() * 145 | 0; if (dirt(i, j) !== 1 || !dirt(i, j + 1) || !dirt(i + 1, j)) continue; P0(i, j, E[4]); P0(i + 1, j, E[1]); if (n % 3 === 0) P0(i, j + 1, E[0]); }
   /* 분필 선: 두 점 굵기, 군데군데 지워짐 */
   const chalk = (x0, y0, x1, y1, w = 2) => { const l = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let t = 0; t <= l; t++) { if (R() < .06) continue; for (let q = 0; q < w; q++) P0(x0 + (x1 - x0) * t / l + q, y0 + (y1 - y0) * t / l, q ? '#d9d2dd' : '#fffdf6'); } };
@@ -537,7 +556,7 @@ function fieldPaint() {
     [24, 27, 30].forEach((q, n) => { box(x + q, y + 11, 1, 8, ['#ebb87a', '#d99b60', '#3a3547'][n]); box(x + q, y + 11, 2, 4, ['#ebb87a', '#d99b60', '#3a3547'][n]); }); };
   dug(3, 193, ['#5f2f96', '#8d5bd0', '#7b46c8', 0]); dug(183, 193, ['#b0402f', '#e8755f', '#cf5644', 1]);
   /* 감귤나무와 돌담, 돌하르방 */
-  const tree = (x, y) => { shade(x + 2, y + 17, 16, 3); box(x + 7, y + 13, 4, 6, INK2); box(x + 8, y + 13, 2, 5, '#8a5534'); for (let j = 0; j < 16; j++) for (let i = 0; i < 18; i++) { const d = Math.hypot((i - 8.5) / 9, (j - 7.5) / 8) + jag(i + x, j) * .05; if (d < 1) P0(x + i, y + j, d > .87 ? '#174a30' : i + j < 11 ? '#5fc05a' : i + j < 18 ? '#3b9a4a' : '#27743d'); } [[4, 4], [10, 3], [13, 8], [6, 9], [10, 12]].forEach(([p, q]) => { box(x + p, y + q, 3, 3, '#c9591a'); box(x + p, y + q, 2, 2, '#ff9a2e'); P0(x + p, y + q, '#ffd27a'); }); };
+  const tree = (x, y) => { shade(x + 2, y + 17, 16, 3); box(x + 7, y + 13, 4, 6, INK2); box(x + 8, y + 13, 2, 5, '#8a5534'); for (let j = 0; j < 16; j++) for (let i = 0; i < 18; i++) { const d = Math.hypot((i - 8.5) / 9, (j - 7.5) / 8) + jag(i + x, j) * .05; if (d < 1) P0(x + i, y + j, d > .87 ? ['#7d3560', '#174a30', '#6b241c', '#2b3c4c'][sn] : i + j < 11 ? ST[3] : i + j < 18 ? ST[2] : ST[1]); } (sn === 0 ? [] : sn === 3 ? [[10, 9], [5, 11], [13, 11]] : [[4, 4], [10, 3], [13, 8], [6, 9], [10, 12]]).forEach(([p, q]) => { box(x + p, y + q, 3, 3, '#c9591a'); box(x + p, y + q, 2, 2, '#ff9a2e'); P0(x + p, y + q, '#ffd27a'); }); };
   const stone = (x, y, w) => { for (let r = 0; r < 2; r++) for (let i = x - (r ? 4 : 0); i < x + w; i += 8) { const g = ['#6b6878', '#7d7a8a', '#5a5768'][(R() * 3) | 0], L = 6 + (R() * 2 | 0); box(i, y + r * 6, L + 1, 6, INK2); box(i + 1, y + r * 6 + 1, L - 1, 4, g); box(i + 1, y + r * 6 + 1, L - 2, 1, '#a19eb0'); P0(i + 2 + (R() * 3 | 0), y + r * 6 + 3, '#45425a'); } };
   stone(0, 228, 240); [[1, 118], [221, 118], [1, 166], [221, 166]].forEach(q => tree(...q));
   const har = (x, y) => { shade(x + 1, y + 23, 15, 2); spr(x, y, ['...KKKKKKK...', '..KLLLLLLSK..', '..KLLLLLSSK..', '.KKKKKKKKKKK.', '.KLLLLLLLSSK.', '.KLKKLLKKLSK.', '.KLKWLLKWLSK.', '.KLLLKKLLLSK.', '.KLLLLKLLSSK.', '.KLLKKKKLLSK.', '.KKLLLLLSSKK.', 'KLLKKKKKKKLSK', 'KLLLLLLLLLLSK', 'KLKKKKLLLLLSK', 'KLLLLLKLLLLSK', 'KLLLLLLKKKKSK', 'KLLLKLLLLLLSK', 'KLLLLLLLLLSSK', 'KSLLLLLLLSSSK', 'KSSSSSSSSSSSK', '.KKKKKKKKKKK.'], { K: '#2a2836', L: '#8b8899', S: '#646174', W: '#e9e6ee' }); };
@@ -546,6 +565,9 @@ function fieldPaint() {
   shade(37, 182, 9, 2); box(36, 175, 9, 8, INK2); box(37, 178, 7, 4, '#c4834d'); box(37, 180, 7, 1, '#8a5534'); [[37, 175], [40, 174], [42, 176]].forEach(([i, j]) => { box(i, j, 3, 3, '#ffffff'); P0(i + 1, j + 1, '#e8574a'); });
   shade(197, 183, 8, 2); box(196, 173, 8, 11, INK2); box(197, 174, 6, 3, '#ffffff'); box(197, 177, 6, 6, '#ff8c2e'); box(197, 177, 2, 6, '#ffb35c'); [[52, 118], [186, 122], [92, 190]].forEach(([i, j]) => { box(i, j, 3, 3, '#ffffff'); P0(i + 2, j + 2, '#b9b2c4'); P0(i, j + 3, G[0]); P0(i + 1, j + 3, G[0]); });
   for (let t = 0; t < 11; t++) { P0(150 + t, 196 - t * .5, t < 3 ? '#8a5534' : '#ebb87a'); P0(150 + t, 197 - t * .5, t < 3 ? INK2 : '#c4834d'); }
+  /* 흩날린 꽃잎, 낙엽, 눈 */
+  const FL = [['#ffd0e2', '#ffffff', '#ff9ec4'], 0, ['#e2562c', '#f0a030', '#b8402a'], ['#ffffff', '#ffffff', '#ffffff']][sn]; if (FL) { let z = 4242; const R = () => (z = z * 16807 % 2147483647) / 2147483647; for (let n = 0; n < [170, 0, 130, 190][sn]; n++) { const i = R() * W | 0, j = R() * W | 0, a = FL[n % 3]; if (n % 4 && Math.hypot(i - HX, j - 152) < 60) continue; P0(i, j, a); P0(i + 1, j, a); if (sn !== 0 || n % 3 === 0) P0(i, j + 1, a); } }
+  if (sn === 3) { for (let i = 0; i < W; i++) { box(i, 226 + (jag(i >> 1, 3) > 0 ? 0 : 1), 1, 3, '#ffffff'); const y = Math.round(wallY(i)); P0(i, y - 9, '#ffffff'); P0(i, y - 8, '#e4ebf5'); } [3, 183].forEach(x => { box(x + 1, 192, 52, 3, '#ffffff'); for (let i = x + 2; i < x + 52; i += 5) box(i, 195, 2, 1 + (i % 3), '#ffffff'); }); [66, 161].forEach(x => { box(x + 3, 216, 7, 2, '#ffffff'); box(x + 1, 219, 11, 1, '#ffffff'); }); }
   b.done(); const o = document.createElement('canvas'), z = 5; o.width = o.height = W * z; const x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(b.c, 0, 0, W * z, W * z); /* 점이 고르게 보이도록 다섯 배로 키워 둔다 */
   o.toBlob(f => { if (f) document.documentElement.style.setProperty('--fld', `url(${URL.createObjectURL(f)})`); }, 'image/png'); return o;
 }
@@ -1389,7 +1411,7 @@ const skHeads = new Map(); function skHead(spr, red) {
 /* o: {foe, skin, bat(있으면 배트), glove, ball, back(배트를 뒤에 그림)} */
 function skDraw(x, spr, ox, oy, K, kind, o = {}) {
   const N = hiPen(x), [, px, py, nx, ny, fx, fy, bx, by, hx, hy, qx, qy, sw, heel] = K, X = v => ox + v, Y = v => oy + v, W1 = o.foe ? '#e2dcd4' : '#e6e3ec', W2 = o.foe ? '#c3bab2' : '#c3bfd0', C = o.foe ? '#b8322f' : '#5d3c9b', C1 = o.foe ? '#7d1a20' : '#3f2672', skin = o.skin || '#f2c096';
-  const leg = (hip, tx, ty, back) => { const up = back ? heel * 4 : 0, [kx, ky, ax, ay] = skBend(X(px + hip), Y(py), X(tx - (back ? up * .3 : 0)), Y(ty - 4 - up), 12.5, 12, -1), P1 = back ? W2 : W1; N.rod(X(px + hip), Y(py), kx, ky, 7, 6, P1); N.rod(kx, ky, ax, ay, 6, 4, P1); N.line(kx + (ax - kx) * .45, ky + (ay - ky) * .45, ax, ay, 4, 4, back ? C1 : C); N.r(ax - 4, ay + 1, 11, 5, INK); N.r(ax - 3, ay + 2, 9, 3, '#332d3f'); N.r(ax - 3, ay + 4, 9, 1, '#e6e3ec'); if (up > 1) N.r(ax + 1, ay + 3 + up * .5, 5, 3, INK); };
+  const leg = (hip, tx, ty, back) => { const up = back ? heel * 4 : 0, [kx, ky, ax, ay] = skBend(X(px + hip), Y(py), X(tx - (back ? up * .3 : 0)), Y(ty - 4 - up), 12.5, 12, back && o.kb ? 1 : -1), P1 = back ? W2 : W1; N.rod(X(px + hip), Y(py), kx, ky, 7, 6, P1); N.rod(kx, ky, ax, ay, 6, 4, P1); N.line(kx + (ax - kx) * .45, ky + (ay - ky) * .45, ax, ay, 4, 4, back ? C1 : C); N.r(ax - 4, ay + 1, 11, 5, INK); N.r(ax - 3, ay + 2, 9, 3, '#332d3f'); N.r(ax - 3, ay + 4, 9, 1, '#e6e3ec'); if (up > 1) N.r(ax + 1, ay + 3 + up * .5, 5, 3, INK); };
   const arm = (sx, sy, tx, ty, side, back, u = 10, f = 10) => { const [ex, ey, wx, wy] = skBend(sx, sy, tx, ty, u, f, side); N.rod(sx, sy, ex, ey, 6, 5, back ? W2 : W1); N.rod(ex, ey, wx, wy, 5, 4, kind === 'b' ? C1 : '#332d3f'); N.line(sx + (ex - sx) * .8, sy + (ey - sy) * .8, ex, ey, 5, 5, C); return [wx, wy]; };
   const torso = () => { const dx = px - nx, dy = py - ny + 3, w = Math.max(15, 13 + Math.abs(sw)); for (let j = 0; j < dy; j++) { const u = j / dy, cx = X(nx + dx * u), ww = Math.round(w * (1 - u * .12)); N.r(cx - ww / 2 - 1, Y(ny + j), ww + 2, 1, INK); x.drawImage(spr, 15, Math.min(46, 34 + Math.floor(u * 13)), 18, 1, Math.round(cx - ww / 2), Math.round(Y(ny + j)), ww, 1); } };
   const head = () => { const c = skHead(spr, o.foe); if (o.hr) { /* 몸이 누워도 고개는 든다 */ x.save(); x.translate(X(nx), Y(ny)); x.rotate(o.hr); x.drawImage(c, -23 + (o.hd || 0), -33); x.restore(); return; } x.drawImage(c, Math.round(X(nx) - 23 + (o.hd || 0)), Math.round(Y(ny) - 34)); };
@@ -1409,13 +1431,15 @@ const skRun = a => { const c = Math.cos(a), q = Math.sin(a), b = Math.abs(Math.s
 const SKSL = [0, -4, -9, -19, -22, 23, -5, 10, 0, -30, -32, -25, -7, 5, 0], SKRD = [0, 0, -20, 4, -36, 13, 0, -13, 0, -4, -17, 10, -16, 7, 0], SKUP = [0, -3, -14, -2, -32, 12, 0, -14, 0, -13, -18, 21, -64, 6, 0];
 const skMix = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 /* 휘두른 자국: 지나온 자리의 배트 끝을 이어 부채꼴로 남긴다 */
+/* 치려는 자세: 0은 배트를 세우고 기다림, 1은 앞발을 딛고 배트를 뒤로 뺀 채 터지기 직전. 배트와 두 손은 몸 앞에 그리고, 무릎은 두 발 바깥쪽으로 벌린다 */
+const skLoad = (x, spr, ox, oy, u, o = {}) => { const F = skAt(SKB, -640 + u * 470).slice(); F[9] += 3 - u * 1; F[10] += 5; F[11] = -13 - u * 3; F[12] = -33 + u * 4; F[1] -= u * 1.5; F[2] += 2; F[7] = -13 - u * 2; if (o.sh) { F[1] += o.sh; F[3] += o.sh; } return skDraw(x, spr, ox, oy, F, 'b', { bat: 1, back: 0, foe: 1, kb: 1, ...o }); };
 function skSwoosh(x, ox, oy, t, col = '255,255,255') { const N = hiPen(x); for (let i = 1; i < 16; i++) { const a = skAt(SKB, t - i * 6), m = skAt(SKB, t - i * 6 - 6); if (t - i * 6 < -110 || t - i * 6 > 210) continue; for (let u = 5; u < 10; u++) { const k = u / 9.5; N.line(ox + a[9] + a[11] * k, oy + a[10] + a[12] * k, ox + m[9] + m[11] * k, oy + m[10] + m[12] * k, 3, 3, `rgba(${col},${(.5 * (1 - i / 16) * k).toFixed(2)})`); } } }
 const skBat = (x, spr, ox, oy, t, o = {}) => { const K = skAt(SKB, t); if (t > -110 && t < 330) skSwoosh(x, ox, oy, t); return skDraw(x, spr, ox, oy, K, 'b', { bat: 1, back: t < -120 || t > 215, ...o }); };
 const skPit = (x, spr, ox, oy, t, o = {}) => { if (t > -120 && t < 170) { const N = hiPen(x); for (let i = 1; i < 12; i++) { const a = skAt(SKP, t - i * 9), b = skAt(SKP, t - i * 9 - 9); if (t - i * 9 > -130) N.line(ox + a[9], oy + a[10], ox + b[9], oy + b[10], 5, 5, `rgba(255,255,255,${(.45 * (1 - i / 12)).toFixed(2)})`); } } return skDraw(x, spr, ox, oy, skAt(SKP, t), 'p', o); };
 function drawHi(cv, clip, t) {
   const z = Math.min(3, Math.max(2, Math.ceil(devicePixelRatio || 1))); if (cv.width !== 360 * z) { cv.width = 360 * z; cv.height = PARKH * z; cv.style.imageRendering = 'auto'; }
   const X = cv.getContext('2d'), p = clip.p, v = clip.v, T = Math.floor(t / 60) * 60, G9 = hiPen(X); X.setTransform(z, 0, 0, z, 0, 0); X.imageSmoothingEnabled = false; X.globalAlpha = 1;
-  const B = hiBuf.getContext('2d'); B.setTransform(1, 0, 0, 1, 0, 0); B.imageSmoothingEnabled = false; const N = hiPen(B), bg = park(), skin = SKIN[lookOf(p)[0]][0];
+  const B = hiBuf.getContext('2d'); B.setTransform(1, 0, 0, 1, 0, 0); B.imageSmoothingEnabled = false; const N = hiPen(B), bg = park(0, 1), skin = SKIN[lookOf(p)[0]][0];
   const wide = (dx = 0, dy = 0, k = 1) => { const w = 720 / k, h = 414 / k; X.drawImage(bg, Math.max(0, Math.min(720 - w, 360 - w / 2 + dx)), Math.max(0, Math.min(414 - h, 207 - h / 2 + dy)), w, h, 0, 0, 360, PARKH); };
   /* 가까운 화면: 180×104 칸에 그려 두 배로 키운다 */
   const near = (sx, fn, shake = 0) => { B.clearRect(0, 0, 180, 104); B.drawImage(bg, sx, 150, 300, 173, 0, 0, 180, 104); B.fillStyle = '#1d1030'; B.globalAlpha = .38; B.fillRect(0, 0, 180, 80); B.globalAlpha = 1; for (let j = 84; j < 104; j++) { B.fillStyle = j === 84 ? '#8a5534' : (j & 3) ? '#c4834d' : '#b87846'; B.fillRect(0, j, 180, 1); } fn(); const q = shake ? [Math.sin(T) * shake, Math.cos(T * 1.7) * shake] : [0, 0]; shake ? X.drawImage(hiBuf, q[0] - 9, q[1] - 5, 378, 218) : X.drawImage(hiBuf, 0, 0, 360, 208); };
@@ -1561,13 +1585,13 @@ function drawHi(cv, clip, t) {
   }
   if (v === 0 && t < 4450) {
     /* 칼제구: 포수 뒤에서 본 스트라이크 존. 바깥쪽 낮은 구석을 겨누고 그 구석에 꽂는다 */
-    const inn = 3800, zx = 66, zy = 34, cw = 17, ch = 16, tx = zx + cw * 3 - 3, ty = zy + ch * 3 - 3, aim = hiEase(hiSeg(t, 3000, 3330)), go = hiSeg(t, 3300, inn), d = t - inn, pop = d > 0 && d < 180 ? Math.sin(d / 180 * 3.14) * 4 : 0;
+    const inn = 3800, zx = 79, zy = 34, cw = 17, ch = 16, tx = zx + cw * 3 - 3, ty = zy + ch * 3 - 3, aim = hiEase(hiSeg(t, 3000, 3330)), go = hiSeg(t, 3300, inn), d = t - inn, pop = d > 0 && d < 180 ? Math.sin(d / 180 * 3.14) * 4 : 0;
     near(130, () => {
-      B.fillStyle = '#0d0718'; B.globalAlpha = .45; B.fillRect(0, 0, 180, 104); B.globalAlpha = 1; B.drawImage(body('PN'), 78, 10, 24, 32); N.r(76, 41, 28, 2, '#c4834d'); B.drawImage(foe('DH'), 4, 32);
+      B.fillStyle = '#0d0718'; B.globalAlpha = .45; B.fillRect(0, 0, 180, 104); B.globalAlpha = 1; B.drawImage(body('PN'), 92, 10, 24, 32); N.r(90, 41, 28, 2, '#c4834d'); skLoad(B, foe('BN'), 41, 98, hiEase(hiSeg(t, inn - 420, inn - 60)));
       if (d > 0) N.r(zx + cw * 2, zy + ch * 2, cw, ch, d < 420 && (T / 90 | 0) % 2 ? '#ffffff' : '#ffd24a'); for (let i = 0; i < 4; i++) { N.r(zx + i * cw, zy, i % 3 ? 1 : 2, ch * 3 + 1, i % 3 ? '#ffffff66' : '#ffffff'); N.r(zx, zy + i * ch, cw * 3 + 1, i % 3 ? 1 : 2, i % 3 ? '#ffffff66' : '#ffffff'); }
       const gx = tx + pop * .5, gy = ty + pop; N.r(gx - 9, gy - 8, 19, 18, INK); N.r(gx - 8, gy - 7, 17, 16, '#a05a2c'); N.r(gx - 6, gy - 5, 13, 12, '#7b4020'); N.r(gx - 8, gy - 7, 6, 4, '#c98048');
-      if (d < 0) { const ax = 90 + (tx - 90) * aim, ay = 58 + (ty - 58) * aim, q = 15 - aim * 8, c = aim < 1 || (T / 120 | 0) % 2 ? '#ff4d4d' : '#ffe45c'; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => { N.r(ax + i * q - (i > 0 ? 4 : 0), ay + j * q, 5, 2, c); N.r(ax + i * q, ay + j * q - (j > 0 ? 3 : 0), 2, 5, c); }); N.r(ax, ay, 2, 2, c); }
-      if (go > 0 && d < 0) { const k = go * go, x = 92 + (tx - 92) * k, y = 24 + (ty - 24) * k; for (let i = 1; i < 12; i++) { const u = Math.max(0, k - i * .05); N.r(92 + (tx - 92) * u, 24 + (ty - 24) * u, 1 + u * 3, 1 + u * 3, i < 5 ? '#ffffff' : '#6fe0ff'); } N.ball(x, y, 1 + Math.round(k * 2)); }
+      if (d < 0) { const ax = 104 + (tx - 104) * aim, ay = 58 + (ty - 58) * aim, q = 15 - aim * 8, c = aim < 1 || (T / 120 | 0) % 2 ? '#ff4d4d' : '#ffe45c'; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => { N.r(ax + i * q - (i > 0 ? 4 : 0), ay + j * q, 5, 2, c); N.r(ax + i * q, ay + j * q - (j > 0 ? 3 : 0), 2, 5, c); }); N.r(ax, ay, 2, 2, c); }
+      if (go > 0 && d < 0) { const k = go * go, x = 106 + (tx - 106) * k, y = 24 + (ty - 24) * k; for (let i = 1; i < 12; i++) { const u = Math.max(0, k - i * .05); N.r(106 + (tx - 106) * u, 24 + (ty - 24) * u, 1 + u * 3, 1 + u * 3, i < 5 ? '#ffffff' : '#6fe0ff'); } N.ball(x, y, 1 + Math.round(k * 2)); }
       if (d >= 0) { N.ball(gx, gy, 3); if (d < 320) N.burst(tx, ty, 6 + d / 9, 14, ['#ffffff', '#6fe0ff', '#ffe45c'], 4); }
     }, d > 0 && d < 160 ? 3 : 0); if (d >= 0 && d < 80) flash(.6 - d / 130); if (d > 90) cap('칼제구!', hiSeg(d, 90, 270), 36, 36, 92); return;
   }
@@ -1578,8 +1602,8 @@ function drawHi(cv, clip, t) {
       if (af < 0) lines(hot ? '#ffb35c66' : '#ffffff44'); const [bx, by] = zoom(), slide = af > 0 ? Math.min(hot ? 16 : 4, af / 12) : 0;
       B.save(); B.translate(180, 0); B.scale(-1, 1); B.drawImage(catcher, Math.round(-8 - slide), 32); B.restore();
       B.save(); B.translate(104, 0); B.scale(-1, 1);
-      if (hot) { const F = skAt(SKB, af < 0 ? -700 : -640).slice(); if (af > 0) { F[1] += Math.sin(T / 25); F[3] += Math.sin(T / 25); } skDraw(B, foe('BN'), 0, 96, F, 'b', { bat: 1, back: 1, foe: 1 }); }
-      else if (v === 0) { /* 꼼짝 못 하고 지켜본다 */ const F = skAt(SKB, -900).slice(); F[2] += Math.sin(T / 200) * .5; skDraw(B, foe('BN'), 0, 96, F, 'b', { bat: 1, back: 1, foe: 1 }); }
+      if (hot) skLoad(B, foe('BN'), 0, 96, hiEase(hiSeg(t, at - 420, at - 40)), { sh: af > 0 ? Math.sin(T / 25) : 0 });
+      else if (v === 0) skLoad(B, foe('BN'), 0, 96, hiEase(hiSeg(t, 4560, at - 40)), { sh: af > 0 && af < 500 ? Math.sin(T / 30) * .6 : 0 }); /* 앞발을 딛고 치려다 배트가 나오지 못한다 */
       else { const m = (t - at + 330) * .75, w = v === 1 ? hiSeg(t, at + 250, at + 620) : 0; if (!w) skBat(B, foe('BN'), 0, 96, m, { foe: 1 }); else { /* 헛스윙에 몸이 돌아 무릎을 꿇는다 */ const F = skAt(SKB, 900).slice(), e = hiEase(w); [[1, 9], [2, 9], [3, 13], [4, 11], [5, 6], [7, 3], [9, 19], [10, 27]].forEach(([i, q]) => { F[i] += q * e; }); F[11] = -26 + e * 52; F[12] = 14 + e * 2; F[14] = 1; skDraw(B, foe('BN'), 0, 96, F, 'b', { bat: 1, foe: 1 }); } }
       B.restore(); if ((hot || v === 0) && af > 300) { N.r(88, 22, 3, 5, '#8fdcff'); N.r(122, 26, 3, 5, '#8fdcff'); } if (v === 1 && af > 650) for (let i = 0; i < 4; i++) { const q = T / 220 + i * 1.57; N.r(90 + Math.cos(q) * 20, 30 + Math.sin(q) * 5, 4, 4, '#ffe45c'); }
       if (af < 0) { trail(N, bx, by, 16, 3.4, v === 1 ? Math.cos(s * 15) * 2.4 : 0); N.ball(bx, by, 2, bc); } else if (af < 700) { const d = af / 16; N.burst(140 + slide, 62, 4 + d, 10, hot ? ['#ffd24a', '#ff8a3d', '#e5383b'] : ['#ffffff', '#e6e3ec'], hot ? 5 : 3); if (hot) for (let i = 0; i < 16; i++) N.r(140 + slide + Math.sin(i * 3 + T / 80) * 12, 62 - (af / 10 + i * 6) % 54, 5, 5, i % 2 ? '#8b8498' : '#5a5768'); }
