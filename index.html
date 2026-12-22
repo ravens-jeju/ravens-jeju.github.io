@@ -783,8 +783,8 @@ function caseBox(c, y) {
   const m = c.me, up = m && c.t[m.i - 1], names = l.map(x => x.ln.split(' / '));
   return `<div class="stack-v">${head}${l.length > 1 ? `<div class="mini">${l.map((x, i) => `<button data-a="lgc" data-v="${x.id}" aria-pressed="${x === c}">${esc(names[i].join(' '))}</button>`).join('')}</div>` : `<p class="small mute" style="margin:0">${esc(names[0].join(' '))}</p>`}
     ${m ? `<button class="px safe lgme" data-a="lgt" data-v="${m.id}"><span><b class="num">${m.i + 1}위</b><i>${c.t.length}팀 가운데</i></span><span><b>${m.승}승 ${m.무 ? m.무 + '무 ' : ''}${m.패}패</b><i>승점 ${m.승점}${up ? `, ${m.i}위와 ${up.승점 - m.승점}점 차` : ''}</i></span></button>` : ''}
-    ${v === 't' ? caseBox(c, y) : ''}<div class="seg w">${[['t','팀 순위'],['b','타자 순위'],['p','투수 순위']].map(([a, n]) => `<button data-a="lgk" data-v="${a}" aria-pressed="${v === a}">${n}</button>`).join('')}</div>
-    ${v === 't' ? teamRank(c) : playerRank(c, v)}<p class="small on-dark">제주시야구소프트볼협회 홈페이지에서 하루 한 번 가져옵니다. ${md(c.at.slice(0, 10))} ${c.at.slice(11)} 기준입니다. 다른 팀 선수의 이름은 협회가 공개한 대로 "김OO"로 나옵니다.</p></div>`;
+    <div class="seg w">${[['t','팀 순위'],['b','타자 순위'],['p','투수 순위'],['c','경우의 수']].map(([a, n]) => `<button data-a="lgk" data-v="${a}" aria-pressed="${v === a}">${n}</button>`).join('')}</div>
+    ${v === 'c' ? caseBox(c, y) || '<div class="px"><p>이 리그에 우리 팀의 순위가 없어 계산할 수 없습니다.</p></div>' : v === 't' ? teamRank(c) : playerRank(c, v)}<p class="small on-dark">제주시야구소프트볼협회 홈페이지에서 하루 한 번 가져옵니다. ${md(c.at.slice(0, 10))} ${c.at.slice(11)} 기준입니다. 다른 팀 선수의 이름은 협회가 공개한 대로 "김OO"로 나옵니다.</p></div>`;
 }
 function teamRank(c) {
   const f = cur.lt || 'r', K = TR[f], s = f !== 'r' && K.some(x => x[0] === cur.ls) ? cur.ls : '', l = s ? rankBy(c.t, s) : c.t.map((o, i) => ({ o, r: i + 1 }));
