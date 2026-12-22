@@ -1,6 +1,6 @@
 {
- "name": "레이븐스 구단 운영실",
- "short_name": "레이븐스",
+ "name": "레이븐즈 구단 운영실",
+ "short_name": "레이븐즈",
  "start_url": "./",
  "display": "standalone",
  "background_color": "#efedf3",
