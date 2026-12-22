@@ -1268,7 +1268,7 @@ function warnForm() {
 }
 const warnOff = id => dialog('경고 취소', `${warnRow({ ...S.warns.find(x => x.id === id), seen: 1, p: '' })}${inp('off', '취소하는 까닭 (40자까지)', '', 'maxlength="40" autocomplete="off"')}${save('취소하기')}`, v => { if (!v.off.trim()) return '까닭을 적어주세요.'; act('warn.off', { id, off: v.off.trim() }, '경고를 취소했습니다.'); setTimeout(warnView, 0); });/* ---------- 하이라이트: 경기가 끝나면 홈의 배경 자리에서 도트 애니메이션이 돈다. 타자 3편, 투수 3편, 그리고 실제로 홈런을 친 경기에만 나오는 3편 ----------
    t(밀리초)만 주면 같은 그림이 나오게 해서, 어느 순간이든 그려 볼 수 있다 */
-const HIN = { b: ['장타', '호수비', '4타수 4안타', '더블플레이'], h: ['조명탑 강타', '한라산 홈런'], p: ['불꽃 강속구', '춤추는 마구', '화염구'] }, HILEN = 8600;
+const HIN = { b: ['장타', '호수비', '4타수 4안타', '더블플레이'], h: ['조명탑 강타', '한라산 홈런'], p: ['불꽃 강속구', '춤추는 마구', '화염구', '독침 수거'] }, HILEN = 8600;
 const hiBuf = document.createElement('canvas'); hiBuf.width = 180; hiBuf.height = 104;
 const hiEase = v => 1 - (1 - v) ** 3, hiSeg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 /* 상대 팀: 같은 캐릭터의 보라색을 빨간색으로 바꾼다 */
@@ -1410,6 +1410,21 @@ function drawHi(cv, clip, t) {
     }
     return ending('더블플레이!', ['#174a3a', '#1f6349', '#2b9d5b'], 6300);
   }
+  if (clip.k === 'p' && v === 3 && t < 6000) {
+    /* 독침 수거: 던지자마자 투수 정면으로 날아온 강습 타구를 글러브로 낚아챈다 */
+    const rel = 2300, hit = 2900, at = 4050, mound = () => { for (let j = 80; j < 86; j++) { B.fillStyle = j < 82 ? '#2f7a43' : '#4da556'; B.fillRect(0, j, 180, 1); } N.r(36, 97, 26, 4, INK); N.r(37, 98, 24, 2, '#ffffff'); };
+    if (t < 2620) { const d = t - rel; near(150, () => { mound(); skPit(B, body('PN'), 46, 97, d, { skin, ball: d < 0 ? '#fffdf6' : 0 }); if (d >= 0) { const k = d / 2.4; for (let i = 1; i < 8; i++) if (k > i * 6) N.r(92 + k - i * 6, 45 + (k - i * 6) * .08, 5, 2, i < 4 ? '#ffffff' : '#ffe45c'); N.ball(92 + k, 45 + k * .08, 2); } }); return; }
+    if (t < 3260) { const d = t - hit, m = d < 0 ? d : d < 50 ? 0 : (d - 50) * .8, by = hiSeg(t, 2620, hit); near(210, () => { lines('#ffffff44', 10); const X0 = 182 - by * 74, Y0 = 60 + by * by * 7; if (d < 0) { for (let i = 1; i < 8; i++) N.r(X0 + i * 6, Y0 - i * .5, 4, 2, '#ffffff88'); N.ball(X0, Y0, 2); } if (d >= 50) { const k = (d - 50) / 1.5; for (let i = 1; i < 16; i++) if (k > i * 5) N.r(110 + k - i * 5, 66 - (k - i * 5) * .06, 6, i < 6 ? 3 : 2, i < 5 ? '#ffffff' : '#ffe45c'); N.ball(110 + k, 66 - k * .06, 2); } skBat(B, foe('BN'), 66, 96, m, { foe: 1 }); if (d >= 0 && d < 220) N.burst(106, 67, 4 + d / 10, 12, ['#ffffff', '#ffe45c', '#ff8a3d'], 4); }, d > 0 && d < 220 ? 3 : 0); if (d >= 0 && d < 70) flash(.5 - d / 140); if (d > 60) cap('따악!', hiSeg(d, 60, 220), 40, 34, 282); return; }
+    /* 여기부터 느린 화면. 몸은 던진 자세 그대로이고 글러브만 먼저 올라간다 */
+    const u = hiSeg(t, 3260, at), up = hiEase(hiSeg(t, 3700, at - 20)), cool = hiEase(hiSeg(t, 4600, 5000)), got = t >= at, toss = hiSeg(t, 5150, 5750), air = toss > 0 && toss < 1, F0 = [0, 24, -22, 28, -36, 32, 0, 14, -5, 22, -17, 22, -32, -1, 1], F1 = [0, 18, -22, 20, -39, 32, 0, 2, 0, 4, -24, 48, -46, 5, .7], F2 = [0, 10, -25, 9, -43, 18, 0, 2, 0, -6, -26, 32, -48, 6, 0];
+    const F = cool > 0 ? skMix(F1, F2, cool) : skMix(F0, F1, up), gx = 40 + F[11], gy = 97 + F[12]; if (got && t < at + 260) { F[1] -= 2; F[3] -= 3; }
+    near(150 + u * 6, () => { mound(); if (!got) lines('#ffffff66', 16); else if (t < at + 380) for (let q = 0; q < 20; q++) { const w = q / 20 * 6.283, r0 = 12 + (t - at) / 7, r1 = r0 + 40 * (1 - (t - at) / 380); N.line(gx + Math.cos(w) * r0, gy + Math.sin(w) * r0, gx + Math.cos(w) * r1, gy + Math.sin(w) * r1, 1, 3, q % 2 ? '#ffffff' : '#ffe45c'); }
+      skDraw(B, body('PN'), 40, 97, F, 'p', { skin, gl: 14, got: got && !air });
+      if (!got) { const x = 200 - u * (200 - gx - 3), y = 34 + u * (gy - 37); for (let i = 1; i < 18; i++) N.r(x + i * 4, y - i * .5, 5, i < 5 ? 3 : i < 11 ? 2 : 1, i < 4 ? '#ffffff' : i < 11 ? '#ffe45c' : '#ff8a3d'); N.ball(x, y, 2); }
+      else { if (t < at + 900) for (let i = 0; i < 7; i++) { const h = ((t - at) / 16 + i * 7) % 42; N.r(gx + Math.sin(i * 2.4 + T / 120) * 6, gy - 8 - h, h > 26 ? 2 : 4, h > 26 ? 2 : 4, i % 2 ? '#d9d5e2' : '#a9a3b8'); } if (air) N.ball(gx, gy - 5 - Math.sin(toss * Math.PI) * 30, 2); if (cool >= 1) { const k = (t - 5000) / 260; if (k < 1) { const q = Math.sin(k * Math.PI) * 6; N.r(58 - q, 40, q * 2 + 1, 1, '#ffffff'); N.r(58, 40 - q, 1, q * 2 + 1, '#ffffff'); } } }
+    }, got && t < at + 260 ? 4 : 0);
+    if (got && t < at + 90) flash(.6 - (t - at) / 160); if (t > at + 250) cap('독침 수거!', hiSeg(t, at + 250, at + 430), 38, 32, 268); return;
+  }
   if (clip.k !== 'p') {
     /* 타석: 노려보고 휘두른다 */
     if (t < 3100) {
@@ -1458,8 +1473,9 @@ function drawHi(cv, clip, t) {
     if (af > 0 && af < 100) flash(.9 - af / 110); if (af > 60) cap(hot ? '찢었다!' : spin ? '헛스윙~!' : '삼진 아웃! K', hiSeg(af, 60, 260), 38, hot || spin ? 28 : 25, 92); return;
   }
   const q = hiSeg(t, 6000, 8600); near(260, () => { N.r(0, 0, 180, 104, hot ? '#5e0d10' : spin ? '#2b1650' : '#26304f'); for (let i = 0; i < 24; i++) { const r0 = i / 24 * 6.283 + T / 2600; N.line(60, 60, 60 + Math.cos(r0) * 160, 60 + Math.sin(r0) * 160, 1, 9, i % 2 ? hot ? '#7d1a20' : spin ? '#3f2672' : '#344270' : hot ? '#5e0d10' : spin ? '#2b1650' : '#26304f'); } if (hot) for (let i = 0; i < 40; i++) { const h = (T / 12 + i * 13) % 60; N.r(i * 41 % 180, 104 - h, h > 40 ? 2 : 5, h > 40 ? 2 : 5, ['#ffd24a', '#ff8a3d', '#e5383b'][i % 3]); } hiArm(B, body('PN', (T / 300 | 0) % 2 ? 0 : 1), 34, 30 - Math.round(Math.abs(Math.sin(T / 170)) * 3), -46 + Math.sin(T / 110) * 12, { skin }); });
-  const n = hot ? 3 : 1; for (let i = 0; i < n; i++) { const e = hiSeg(t, 6150 + i * 260, 6350 + i * 260); if (e > 0) hiText(X, 'K', hot ? 212 + i * 52 : 268, 82, (hot ? 62 : 96) * (1 + (1 - hiEase(e)) * 1.6), '#ffffff', hot ? '#e5383b' : spin ? '#8a45d6' : '#1c6fa8', 8); }
-  { const e = hiSeg(t, 6900, 7120); if (e > 0) hiText(X, clip.mvp ? '이번주 MVP' : '삼 진 !', 264, 150, 28 * (1 + (1 - hiEase(e)) * 1.2)); } cap(tag, hiSeg(t, 7100, 7320), 188, 21); if (t > 8350) flash((t - 8350) / 250);
+  if (!hot) { const e = hiSeg(t, 6150, 6350); if (e > 0) hiText(X, '나이스 플레이!', 262, 84, 27 * (1 + (1 - hiEase(e)) * .35), '#ffffff', spin ? '#8a45d6' : '#1c6fa8', 7); }
+  for (let i = 0; i < (hot ? 3 : 0); i++) { const e = hiSeg(t, 6150 + i * 260, 6350 + i * 260); if (e > 0) hiText(X, 'K', 212 + i * 52, 82, 62 * (1 + (1 - hiEase(e)) * 1.6), '#ffffff', '#e5383b', 8); }
+  { const e = hiSeg(t, 6900, 7120); if (e > 0) hiText(X, clip.mvp ? '이번주 MVP' : v === 3 ? '독침 수거!' : '삼 진 !', 264, 150, 28 * (1 + (1 - hiEase(e)) * 1.2)); } cap(tag, hiSeg(t, 7100, 7320), 188, 21); if (t > 8350) flash((t - 8350) / 250);
 }
 /* 어떤 경기를 보일지: 경기가 끝나고 24시간은 뛴 선수들로, MVP가 정해지면 그때부터 24시간은 MVP로 */
 const hiOf = () => { const now = Date.now(); for (const g of [...S.games].filter(x => mvpOk(x) && x.date <= today()).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 3)) { if (!(g.rs !== '' || now >= endOf(g))) continue; const m = mvpOf(g).res, cl = mvpClose(g); if (m?.length ? now >= cl && now < cl + 864e5 : now < endOf(g) + 864e5) return { g, mvp: !!m?.length }; } return null; };
@@ -1469,9 +1485,10 @@ function hiRec(g, p) {
 }
 /* 기록에 있는 장면만 고른다. 기록이 아직 없으면 숫자 없이 보인다 */
 function hiOwn(g, p, isP, base) {
-  const r = hiRec(g, p), out = [], add = (k, v, o = {}) => out.push({ ...base, p, k, v, ...o }); if (!r) { if (isP) [0, 1, 2].forEach(v => add('p', v)); else [0, 1, 2, 3].forEach(v => add('b', v, v ? {} : { title: '강한 타구!' })); return out; }
+  const r = hiRec(g, p), out = [], add = (k, v, o = {}) => out.push({ ...base, p, k, v, ...o }); if (!r) { if (isP) [0, 1, 2, 3].forEach(v => add('p', v)); else [0, 1, 2, 3].forEach(v => add('b', v, v ? {} : { title: '강한 타구!' })); return out; }
   const n = (o, k) => +o?.[k] || 0, b = r.b, z = [...g.id + p.id].reduce((t, x) => t * 31 + x.charCodeAt(0) >>> 0, 7);
   if (r.p && n(r.p, '삼진')) [0, 1, 2].slice(0, Math.min(3, n(r.p, '삼진'))).forEach(v => add('p', v));
+  if (r.f.some(x => x[1] === 'P' && x[2] > 0)) add('p', 3);
   if (n(b, '홈런')) add('h', z % 2); if (n(b, '3루타')) add('b', 0, { title: '3루타!' }); else if (n(b, '2루타')) add('b', 0, { title: '2루타!' }); else if (n(b, '안타') && !n(b, '홈런')) add('b', 0, { title: '안타!', one: 1 });
   const f = r.f.filter(x => x[2] > 0 && x[1] !== 'P')[0]; if (f) add('b', /^(1B|2B|3B|SS)$/.test(f[1]) && z % 2 ? 3 : 1); if (n(b, '안타') === 4 && n(b, '타수') === 4) add('b', 2); return out;
 }
