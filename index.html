@@ -1872,7 +1872,7 @@ const APPLY = {
 let chain = Promise.resolve(), waiting = 0, loadAt = 0;
 /* 가볍게 다시 받는다. 적는 중이거나 창이 열려 있으면 하지 않는다 */
 const idle = () => !DEMO && !document.hidden && S && !waiting && !$('#nav').hidden && !$('#dlg').open && !cur.why && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName);
-const freshen = async () => { if (DEMO) return toast('체험판에는 새로 받을 자료가 없습니다.'); if (waiting) return toast('저장하고 있습니다. 잠시 뒤에 다시 해 주세요.'); document.body.classList.add('fr'); await start(true, true); document.body.classList.remove('fr'); };
+const freshen = async () => { if (DEMO) return toast('체험판에는 새로 받을 자료가 없습니다.'); if (waiting) return toast('저장하고 있습니다. 잠시 뒤에 다시 해 주세요.'); if (document.body.classList.contains('fr')) return; document.body.classList.add('fr'); try { await start(true, true); } finally { document.body.classList.remove('fr'); } };
 function act(a, d, msg) {
   const old = JSON.stringify(S), was = DEMO && snap(a, d); calcOff(); APPLY[a](d); calcOff(); if (DEMO) logDemo(a, d, was); render();
   if (DEMO) { store.set('jw-demo', JSON.stringify(S)); if (msg) toast(msg); return; }
@@ -1881,7 +1881,9 @@ function act(a, d, msg) {
 }
 async function call(a, d) {
   if (DEMO) return demoCall(a, d);
-  let r; if (a === 'load') loadAt = Date.now(); try { r = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ a, d, t: store.get('jw-token') || '' }) })).json(); } catch { throw new Error('서버에 닿지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
+  let r, late; const go = async () => (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ a, d, t: store.get('jw-token') || '' }) })).json(); if (a === 'load') loadAt = Date.now();
+  /* 받기만 하는 요청은 25초까지만 기다린다. 아이폰은 앱을 벗어나면 답이 영영 안 오는 일이 있다. 저장은 끊으면 저장됐는지 알 수 없어 그대로 기다린다 */
+  try { r = await (a === 'load' ? Promise.race([go(), new Promise((_, no) => { late = setTimeout(no, 25000, 'late'); })]).finally(() => clearTimeout(late)) : go()); } catch (e) { if (e === 'late') throw new Error('서버가 늦게 답하고 있습니다. 잠시 뒤에 다시 눌러주세요.'); throw new Error('서버에 닿지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
   if (!r.ok) throw Object.assign(new Error(r.err), { code: r.code }); return r;
 }
 const bossId = () => S.players.find(p => p.role === '단장').id;
