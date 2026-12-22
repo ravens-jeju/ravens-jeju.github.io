@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>레이븐스 구단 운영실</title>
 <meta name="claude:search" content="사회인 야구팀 운영 앱. 경기 일정과 참석 투표, 수비 위치를 눌러 짜는 라인업과 가상 경기, 출석률, WHIP와 OPS 같은 지표, 선수 비교, 회비와 장부를 한곳에서 다룬다. 밝은 바탕에 보라와 회색을 쓰고, 선수마다 꾸밀 수 있는 조밀한 도트 캐릭터가 구장에 나온다. Korean amateur baseball team manager.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 :root{--fs:1;--fc:1}
 /* 유니폼 색: 보라·회색. 강조는 감귤색. 글자는 읽기 편한 고딕체 하나로 쓴다. */
@@ -222,7 +222,7 @@ const SKIN = [['#f6cda6','#dc9f77','#b87552'], ['#e0a878','#bd7f53','#935a37'], 
 const HAIR = [['#2a2229','#4a3f4c'], ['#5b3722','#7f5335'], ['#84818f','#adaab8'], ['#b98734','#dcb362'], ['#8a3423','#b45338'], ['#2f3f6b','#4d629b']];
 const GLV = [['#9c5c2c','#6b3a1a','#c5854a'], ['#3b3646','#211d2a','#605a70'], ['#5a4593','#382863','#8570b9'], ['#c79648','#8c6526','#e5bd78'], ['#a8383c','#74202a','#cf6165'], ['#2f5f93','#1c3e66','#5b8cc0']];
 const LOOK = [['피부', ['밝은 편','보통','구릿빛','하얀 편']], ['머리색', ['검정','갈색','회색','금색','적갈색','남색']], ['머리 모양', ['짧게','덥수룩','장발','앞머리','곱슬','묶은 머리','삭발']], ['얼굴 장식', ['없음','안경','선글라스','아이블랙','코 밴드']], ['수염', ['없음','콧수염','턱수염','콧수염과 턱수염','덥수룩']], ['글러브', ['갈색','검정','보라','황토색','빨강','파랑']], ['자세', ['포지션대로','타격','투구','수비','포수']], ['눈 모양', ['또렷한 눈','동그란 눈','날카로운 눈','졸린 눈','웃는 눈','실눈','긴 속눈썹']]];
-const DW = 48, DTALL = 64, dotCache = {}, INK = '#17111f';
+const DW = 48, DTALL = 64, dotCache = {}, maskCache = {}, INK = '#17111f'; /* maskCache: 다리, 모자처럼 모두에게 같은 모양은 한 번만 계산한다 */
 const lookOf = p => { const s = /^\d{7,8}$/.test(p?.look || '') ? p.look.padEnd(8, '0') : '00000000'; return LOOK.map(([, o], i) => +s[i] % o.length); };
 const hitCtx = document.createElement('canvas').getContext('2d');
 /* step: 0 서 있기, 1 왼발 들기, 2 오른발 들기 */
@@ -232,7 +232,7 @@ function dot(p, pose, step = 0, plain = false) { /* plain: 헬멧에 W를 그리
   if (dotCache[key]) return dotCache[key];
   const W = DW, H = DTALL, px = new Array(W * H).fill(null), [s0, s1, s2] = SKIN[L[0]], [h0, h1] = HAIR[L[1]], [g0, g1, g2] = GLV[L[5]];
   const U = '#5d3c9b', U1 = '#3f2672', U2 = '#7f5dbd', U3 = '#a98be0', C0 = '#e6e3ec', C1 = '#bfbacb', C2 = '#9791a8', C3 = '#f8f7fb', K0 = '#332d3f', K1 = '#211c2b', K2 = '#544c66';
-  const inside = d => { const q = new Path2D(d), m = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (hitCtx.isPointInPath(q, x + .5, y + .5)) m[y * W + x] = 1; return m; };
+  const inside = d => { if (maskCache[d]) return maskCache[d]; const q = new Path2D(d), m = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (hitCtx.isPointInPath(q, x + .5, y + .5)) m[y * W + x] = 1; return maskCache[d] = m; };
   const part = (d, base, tones = [], line = INK) => { const m = inside(d); for (let i = 0; i < W * H; i++) if (!m[i] && line) { const x = i % W; if ((x > 0 && m[i - 1]) || (x < W - 1 && m[i + 1]) || m[i - W] || m[i + W]) px[i] = line; } for (let i = 0; i < W * H; i++) if (m[i]) px[i] = base; tones.forEach(([t, c]) => { const n = inside(t); for (let i = 0; i < W * H; i++) if (m[i] && n[i]) px[i] = c; }); return m; };
   const set = (x, y, c) => { if (c && x >= 0 && y >= 0 && x < W && y < H) px[y * W + x] = c; }, map = (x, y, rows, pal) => rows.forEach((r, j) => [...r].forEach((c, i) => pal[c] && set(x + i, y + j, pal[c])));
   const N3 = { 0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','011','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','010','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111'] };
@@ -1570,7 +1570,7 @@ const accOn = {}; /* 펼친 설정 항목을 기억한다 */
 document.addEventListener('toggle', e => { if (!e.target.matches?.('.acc')) return; if (e.target.dataset.h) helpOn[e.target.dataset.h] = e.target.open; else accOn[e.target.dataset.k] = e.target.open; }, true);
 function settingsView() {
   const T = S.team, wait = S.devices.filter(d => d.st === '대기'), ok = S.devices.filter(d => d.st === '승인'), can = d => boss() || !officer(P(d.p));
-  const line = (d, w) => `<div class="orw"><span><b>${esc(P(d.p)?.name || '?')}</b><br><span class="small mute">${esc(d.ua)}, ${esc(d.at.slice(2))}</span></span>${can(d) ? `<span class="row" style="gap:6px;flex-wrap:nowrap">${w ? `<button type="button" class="btn" data-a="devok" data-v="${d.id}">승인</button>` : ''}<button type="button" class="btn b2" data-a="devdel" data-v="${d.id}">${w ? '거절' : '내보내기'}</button></span>` : '<span class="small mute">단장 승인 필요</span>'}</div>`;
+  const line = (d, w) => `<div class="orw"><span><b>${esc(P(d.p)?.name || '?')}</b><br><span class="small mute">${esc(d.ua)}, ${esc(d.at.slice(2))}</span>${d.id === S.me.dev ? ' <span class="tag p">이 기기</span>' : ''}</span>${d.id === S.me.dev ? '' : can(d) ? `<span class="row" style="gap:6px;flex-wrap:nowrap">${w ? `<button type="button" class="btn" data-a="devok" data-v="${d.id}">승인</button>` : ''}<button type="button" class="btn b2" data-a="devdel" data-v="${d.id}">${w ? '거절' : '내보내기'}</button></span>` : '<span class="small mute">단장 승인 필요</span>'}</div>`;
   const acc = (k, t, s, body, open) => `<details class="acc" data-k="${k}" ${accOn[k] ?? open ? 'open' : ''}><summary><span><b>${t}</b>${s ? `<span class="small mute">${s}</span>` : ''}</span></summary><div class="accb">${body}</div></details>`;
   dialog('구단 설정', `<div><b>글자 크기</b><div class="seg w fsz" id="fsz" style="margin-top:6px">${Object.entries(FSZ).map(([k, [n, v]]) => `<button type="button" data-a="fsz" data-v="${k}" aria-pressed="${fsNow === k}"><span style="font-size:${Math.round(16 * v)}px">${n}</span></button>`).join('')}</div><p class="small mute" style="margin-top:4px">이 폰에만 적용됩니다.</p></div>${peek || staff() && !isMaster() ? `<button type="button" class="btn b2" data-a="peek">${peek ? '임원진 화면으로 돌아가기' : '일반 선수 화면으로 보기'}</button>` : ''}<button type="button" class="btn b2" data-a="help">사용설명서</button><div class="accs">
     ${acc('mypw', '내 개인 비밀번호', hasPw() ? '바꾸기' : '아직 정하지 않았습니다', `${hasPw() ? pwBox('old', '지금 비밀번호', 'current-password') : ''}${pwBox('new', '새 비밀번호 (영문, 숫자, 기호 6~20자)', 'new-password')}${isMaster() ? '' : PWNOTE}<div class="row"><button type="button" class="btn" data-a="mypw">${hasPw() ? '비밀번호 바꾸기' : '비밀번호 정하기'}</button></div>`)}
@@ -1695,7 +1695,8 @@ const lineKey = L => JSON.stringify([Object.entries(L.pos || {}).sort(), L.order
 let undoMem; const undoAll = () => { if (undoMem === undefined) try { undoMem = JSON.parse(store.get('jw-undo')); } catch { undoMem = null; } return undoMem; };
 const undoOf = () => { const u = undoAll(); return u && u.g === cur.game ? u : null; }, undoSet = u => { undoMem = u; store.set('jw-undo', u && JSON.stringify(u)); };
 const saveOver = (why, L, msg) => { L = fixLine(L); const L0 = lineOf(); if (lineKey(L0) !== lineKey({})) undoSet({ g: cur.game, why, L: L0, after: lineKey(L) }); saveLine(L, msg); };
-const saveLine = (L, msg) => { L = fixLine(L); sim = { lv: sim.lv }; clearInterval(simTimer); act('lineup.save', { g: cur.game, pos: L.pos, order: L.order, text: lineupText(gameOf(cur.game), L) }, msg); };
+const seenLine = g => { const l = S.lineups[g]; return l?.at ? l.at + '|' + (l.by || '') : ''; }; /* 내가 보고 고친 라인업이 어느 것인지 서버에 알린다 */
+const saveLine = (L, msg) => { L = fixLine(L); sim = { lv: sim.lv }; clearInterval(simTimer); act('lineup.save', { g: cur.game, pos: L.pos, order: L.order, text: lineupText(gameOf(cur.game), L), seen: seenLine(cur.game) }, msg); };
 const DO = {
   goline(b) { if ($('#dlg').open) $('#dlg').close(); DO.toboard(b); },
   linesave() { saveLine(lineOf(), '임시저장했습니다. 아직 임원진만 봅니다.'); },
@@ -1705,7 +1706,7 @@ const DO = {
     const hole = Object.keys(XY).filter(k => !P(L.pos[k])).map(k => POS[k]), few = 9 - L.order.filter(P).length, out = [...new Set([...L.order, ...Object.values(L.pos)])].map(P).filter(p => p && !able(g).includes(p)), bad = [hole.length && `수비가 비었습니다: ${hole.join(', ')}`, few > 0 && `타순이 ${few}자리 비었습니다`, hasPoll(g) && out.length && `참석이 아닌 선수가 있습니다: ${out.map(p => esc(p.name) + '(' + vst(g, p) + ')').join(', ')}`].filter(Boolean);
     dialog(`라인업 ${w}완료`, `<p><b>${esc(head(g))}</b></p>${bad.length ? `<ul class="lbad">${bad.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}<p>누르면 선수에게 이 라인업이 보이고, 참석하는 선수 ${n}명에게 "라인업이 ${w}되었습니다" 알림이 갑니다.</p><p class="small mute">폰 알림을 켜지 않은 선수에게는 앱을 열 때 알려 줍니다.</p><button type="button" class="btn" data-a="linego">${bad.length ? '그래도 ' : ''}${w}완료</button>`);
   },
-  linego() { const g = gameOf(cur.game), L = fixLine(lineOf()), first = !S.lineups[g.id]?.pub, t = `라인업이 ${first ? '작성' : '수정'}되었습니다`; $('#dlg').close(); act('lineup.done', { g: g.id, pos: L.pos, order: L.order, text: lineupText(g, L) }, first ? '작성완료했습니다. 이제 선수에게 보입니다.' : '수정완료했습니다. 선수에게 새 라인업이 보입니다.'); if (DEMO) fakePush(t, `${md(g.date)}(${wd(g.date)}) ${vsName(g)}${g.time ? ' ' + g.time : ''}. 내 타순과 자리를 확인해 주세요.`); },
+  linego() { const g = gameOf(cur.game), L = fixLine(lineOf()), first = !S.lineups[g.id]?.pub, t = `라인업이 ${first ? '작성' : '수정'}되었습니다`; $('#dlg').close(); act('lineup.done', { g: g.id, pos: L.pos, order: L.order, text: lineupText(g, L), seen: seenLine(g.id) }, first ? '작성완료했습니다. 이제 선수에게 보입니다.' : '수정완료했습니다. 선수에게 새 라인업이 보입니다.'); if (DEMO) fakePush(t, `${md(g.date)}(${wd(g.date)}) ${vsName(g)}${g.time ? ' ' + g.time : ''}. 내 타순과 자리를 확인해 주세요.`); },
   nx(b) { cur.next = b.dataset.v; render(); scrollTo(0, 0); }, toboard(b) { const x = gameOf(b.dataset.v), old = !upcoming().some(y => y.id === x.id) && !staff(); cur.bv = old ? 'past' : ''; if (old) cur.lp = x.id; cur.game = b.dataset.v; DO.tab({ dataset: { v: 'board' } }); },
   govote(b) { DO.tab({ dataset: { v: 'next' } }); cur.next = b.dataset.v === soon()?.id ? '' : b.dataset.v; render(); }, more(b) { const y = scrollY; cur[b.dataset.v] = !cur[b.dataset.v]; render(); scrollTo(0, y); },
   mvp(b) { mvpView(gameOf(b.dataset.v)); }, mvall(b) { $('#dlg').close(); cur.sy = b.dataset.v; cur.kind = 'mvp'; cur.squad = 'rec'; DO.tab({ dataset: { v: 'squad' } }); }, mvshut(b) { cur.mvpShut = !cur.mvpShut; render(); mvpView(gameOf(b.dataset.v)); },
@@ -1877,13 +1878,13 @@ function act(a, d, msg) {
   const old = JSON.stringify(S), was = DEMO && snap(a, d); calcOff(); APPLY[a](d); calcOff(); if (DEMO) logDemo(a, d, was); render();
   if (DEMO) { store.set('jw-demo', JSON.stringify(S)); if (msg) toast(msg); return; }
   waiting++;
-  chain = chain.then(() => call(a, d)).then(r => { waiting--; if (!waiting) { S = keepLogo(r.state); render(); } if (msg) toast(msg); }, e => { waiting--; S = JSON.parse(old); render(); toast(e.message); if (e.code === 'AUTH') { store.set('jw-token', null); gate(); } });
+  chain = chain.then(() => call(a, d)).then(r => { waiting--; lastRaw = ''; if (!waiting) { S = keepLogo(r.state); calcOff(); keepLast(); render(); } if (msg) toast(msg); }, e => { waiting--; lastRaw = ''; S = JSON.parse(old); calcOff(); render(); toast(e.message); if (!waiting && e.code !== 'AUTH') setTimeout(() => { if (!waiting && !$('#dlg').open) start(true); }, 1500); /* 실제로 저장됐는지 서버 것으로 맞춘다 */ if (e.code === 'AUTH') { store.set('jw-token', null); gate(); } });
 }
 async function call(a, d) {
   if (DEMO) return demoCall(a, d);
   let r, late; const go = async () => (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ a, d, t: store.get('jw-token') || '' }) })).json(); if (a === 'load') loadAt = Date.now();
-  /* 받기만 하는 요청은 25초까지만 기다린다. 아이폰은 앱을 벗어나면 답이 영영 안 오는 일이 있다. 저장은 끊으면 저장됐는지 알 수 없어 그대로 기다린다 */
-  try { r = await (a === 'load' ? Promise.race([go(), new Promise((_, no) => { late = setTimeout(no, 25000, 'late'); })]).finally(() => clearTimeout(late)) : go()); } catch (e) { if (e === 'late') throw new Error('서버가 늦게 답하고 있습니다. 잠시 뒤에 다시 눌러주세요.'); throw new Error('서버에 닿지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
+  /* 받기만 하는 요청은 25초, 저장은 60초까지만 기다린다. 아이폰은 앱을 벗어나면 답이 영영 안 오는 일이 있다. 그대로 두면 그 뒤에 누른 저장까지 모두 멈춘다 */
+  try { r = await Promise.race([go(), new Promise((_, no) => { late = setTimeout(no, a === 'load' ? 25000 : 60000, 'late'); })]).finally(() => clearTimeout(late)); } catch (e) { if (e === 'late') throw new Error(a === 'load' ? '서버가 늦게 답하고 있습니다. 잠시 뒤에 다시 눌러주세요.' : '서버의 답이 오지 않았습니다. 저장됐는지 화면에서 확인해 주세요.'); throw new Error('서버에 닿지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
   if (!r.ok) throw Object.assign(new Error(r.err), { code: r.code }); return r;
 }
 const bossId = () => S.players.find(p => p.role === '단장').id;
@@ -2402,7 +2403,7 @@ function gateTip() {
 }
 /* ---------- 입장 ---------- */
 let pollT = null;
-const device = () => (/iPhone/.test(navigator.userAgent) ? '아이폰' : /iPad/.test(navigator.userAgent) ? '아이패드' : /Android/.test(navigator.userAgent) ? '안드로이드' : '컴퓨터') + (/KAKAOTALK/i.test(navigator.userAgent) ? ' (카톡 안)' : '');
+const device = () => (/iPhone/.test(navigator.userAgent) ? '아이폰' : /iPad/.test(navigator.userAgent) ? '아이패드' : /Android/.test(navigator.userAgent) ? '안드로이드' : '컴퓨터') + (/KAKAOTALK/i.test(navigator.userAgent) ? ' (카톡 안)' : navigator.standalone || matchMedia('(display-mode:standalone)').matches ? ' (홈 화면)' : /iPhone|iPad/.test(navigator.userAgent) ? ' (사파리)' : '');
 /* 팀 로고: 단장이 올린 그림이 있으면 그것을, 없으면 W 표시를 쓴다 */
 let gateInfo = {};
 const crest = () => S?.team.logo || gateInfo.logo || emblem(), showCrest = () => { const e = $('#emblem'), c = crest(); if (e.src !== c) e.src = c; };
@@ -2426,7 +2427,7 @@ const PWOK = /^[!-~]{6,20}$/, PWMSG = '개인 비밀번호는 영문, 숫자, �
 const pwBox = (n, t, ac) => `<div class="pwb"><label class="f">${t}<input id="f-${n}" name="${n}" type="password" autocomplete="${ac}" maxlength="20"></label><button type="button" class="btn b2" data-a="pwshow" data-v="f-${n}" aria-pressed="false">보기</button></div>`;
 const hasPw = () => DEMO ? !!S.pws?.[S.me.id] : !!S.me.pw, pwSet = () => DEMO ? S.pws || {} : S.pwset || {};
 async function gate() {
-  clearInterval(pollT); let h; try { h = await call('hello', {}); } catch (e) { return gateBox(`<p>${esc(e.message)}</p><button class="btn" data-a="back">다시 열기</button>`); }
+  dropLast(); clearInterval(pollT); let h; try { h = await call('hello', {}); } catch (e) { return gateBox(`<p>${esc(e.message)}</p><button class="btn" data-a="back">다시 열기</button>`); }
   gateInfo = { name: h.name || h.team || '', logo: h.logo || '' }; if (gateInfo.name) $('#team').textContent = gateInfo.name;
   if (!h.ready) { gateBox(`<h3>구단 창단하기</h3><p>Apps Script에서 초기설정을 실행하면 나오는 창단코드를 적어주세요. 여기 적은 사람이 단장이 됩니다.</p><form id="gf" class="stack-v">${inp('code', '창단코드', '', 'required autocomplete="off"')}${inp('team', '팀 이름', '레이븐스', 'required')}<div class="two">${inp('name', '단장 이름', '', 'required')}${inp('no', '등번호', '', 'required inputmode="numeric" pattern="[0-9]{1,3}"')}</div>${inp('pw', '팀 비밀번호 (6자 이상)', '', 'type="password" required minlength="6" autocomplete="new-password"')}${pwBox('my', '단장 개인 비밀번호 (6자 이상)', 'new-password')}<button class="btn" type="submit">창단</button></form>`); return bind('#gf', async v => { const r = await call('create', { ...v, ua: device() }); store.set('jw-token', r.token); start(); }); }
   gateBox(`<h3>입장하기</h3><form id="gf" class="stack-v"><input class="vh" type="text" autocomplete="username" value="팀 비밀번호" tabindex="-1" aria-hidden="true">${inp('pw', '팀 비밀번호', '', 'type="password" required autocomplete="current-password"')}<button class="btn" type="submit">확인</button></form>${DEMO ? '<p class="small mute">체험판에서는 아무 글자나 넣어도 됩니다.</p>' : ''}`);
@@ -2441,11 +2442,15 @@ function waitView(name) {
   gateBox(`<h3>${esc(name)} 선수, 신청했습니다</h3><p>단장이나 임원진이 승인하면 문이 열립니다. 이 화면을 켜 두면 자동으로 들어갑니다. 나중에 다시 열어도 됩니다.</p>${DEMO ? '' : '<div class="row"><button class="btn b2" data-a="back">지금 확인</button></div>'}`);
   if (!DEMO) { clearInterval(pollT); pollT = setInterval(() => document.hidden || start(true), 15000); }
 }
+/* 마지막으로 받은 자료를 이 폰에 두었다가 앱을 열 때 먼저 보여 준다. 휴대번호와 불참 사유는 두지 않는다. 나가거나 내보내지면 지운다 */
+let lastRaw = ''; const dropLast = () => { lastRaw = ''; store.set('jw-last', null); };
+const keepLast = () => { if (DEMO || peek || !S) return; try { store.set('jw-last', JSON.stringify({ at: Date.now(), s: { ...S, info: (S.info || []).map(x => ({ ...x, phone: '' })), why: {}, prev: {} } })); } catch { /* 못 두면 다음에 여는 것이 느릴 뿐이다 */ } };
+function showLast() { try { const o = JSON.parse(store.get('jw-last')); if (!o || Date.now() - o.at > 6048e5 || Date.now() < o.at) return false; S = o.s; calcOff(); render(); return true; } catch { S = null; dropLast(); return false; } }
 async function start(quiet, say) {
   if (DEMO) { let d = null; try { d = JSON.parse(store.get('jw-demo')); } catch { /* 깨진 체험 자료는 버린다 */ } if (d && d.v === SAMPLEV) S = d; else { store.set('jw-demo', null); undoSet(null); freshDemo(); } if (!S.fld || Object.values(S.fld).some(x => !x.t)) fieldFill(); uniFill(); ledSweep(); S.me = { id: bossId(), role: '단장' }; $('#demo').hidden = false; asName(); render(); return alarm(); }
-  if (!store.get('jw-token')) return gate();
-  try { const r = await call('load', {}); if (r.pending) { if (!quiet) waitView(r.name); return; } clearInterval(pollT); if (quiet && waiting) return; S = keepLogo(r.state); if (say) toast('새로 받았습니다.'); try { navigator.storage?.persist?.(); } catch { /* 저장 공간이 모자랄 때 이 앱의 자료를 먼저 지우지 말아 달라고 부탁한다 */ } render(); if (location.hash.length > 2) goTo(decodeURIComponent(location.hash.slice(1))); else alarm(); pushSync(); }
-  catch (e) { if (e.code === 'AUTH') { store.set('jw-token', null); return gate(); } if (!quiet) gateBox(`<p>${esc(e.message)}</p><button class="btn" data-a="back">다시 열기</button>`); else if (say) toast(e.message); }
+  if (!store.get('jw-token')) return gate(); const first = !quiet && !S && showLast(); if (first) document.body.classList.add('fr');
+  try { const r = await call('load', {}); if (r.pending) { dropLast(); if (!quiet) waitView(r.name); return; } clearInterval(pollT); if ((quiet || first) && waiting) return; if (say) toast('새로 받았습니다.'); const raw = today() + peek + JSON.stringify(r.state); if (quiet && raw === lastRaw && location.hash.length < 3) return alarm(); lastRaw = raw; S = keepLogo(r.state); calcOff(); keepLast(); try { navigator.storage?.persist?.(); } catch { /* 저장 공간이 모자랄 때 이 앱의 자료를 먼저 지우지 말아 달라고 부탁한다 */ } render(); if (location.hash.length > 2) goTo(decodeURIComponent(location.hash.slice(1))); else alarm(); pushSync(); }
+  catch (e) { if (e.code === 'AUTH') { store.set('jw-token', null); return gate(); } if (first) toast(e.message + ' 지금은 지난번에 받은 화면입니다.'); else if (!quiet) gateBox(`<p>${esc(e.message)}</p><button class="btn" data-a="back">다시 열기</button>`); else if (say) toast(e.message); } finally { if (first) document.body.classList.remove('fr'); }
 }
 
 /* ---------- 체험용 예시 자료 (실제 선수가 아니다) ---------- */
