@@ -96,7 +96,7 @@ textarea{min-height:130px!important;resize:vertical}.two{display:grid;grid-templ
 </style>
 <div id="demo" hidden><div class="wrap"><span class="dsg" role="group" aria-label="체험판에서 볼 자료"><button data-a="exsw" data-v="">실기록 기준</button><button data-a="exsw" data-v="1">데모버전 기준</button></span><button data-a="try" class="tb">기능별 체험</button><i></i><button data-a="as">선수 눈(일반)</button><button data-a="gate">입장 화면</button><button data-a="reset">처음 상태로</button></div></div>
 <header id="hud"><div class="wrap"><img class="em" id="emblem" alt="팀 문양"><div class="tt"><h1 id="team">구단 운영실</h1><button data-a="alerts" id="albtn"></button></div><div class="coins" id="coins" hidden></div><button data-a="me" aria-label="내 기록과 캐릭터 꾸미기" id="mebtn"></button><button data-a="shop" id="shopbtn"></button><button data-a="settings" aria-label="구단 설정" id="setbtn"></button></div></header>
-<div id="ptr" aria-hidden="true"></div><main class="wrap" id="view"><p class="on-dark">구장 문을 여는 중입니다.</p></main>
+<div class="ptrb" aria-hidden="true"><div id="ptr"></div></div><main class="wrap" id="view"><p class="on-dark">구장 문을 여는 중입니다.</p></main>
 <nav id="nav" hidden><div></div></nav>
 <dialog id="dlg"></dialog><div id="toast" role="status" popover="manual"></div>
 
@@ -260,6 +260,7 @@ dialog header{padding:4px 4px 4px 14px}dialog .in{padding:14px;gap:12px}.savebar
 .bx9 th i{font-style:normal;font-size:calc(12px*var(--fs));color:var(--mute);margin-right:5px}.bx9 th i.w,.bx9 th i.l{margin:0 0 0 5px;font-weight:700}.bx9 th i.w{color:var(--green)}.bx9 th i.l{color:var(--red)}.bx9 .sum :is(th,td){font-weight:700;background:var(--soft)}
 @media(max-width:350px){.bx9 :is(th,td){padding-inline:0!important;font-size:14.5px}.bx9 thead th{font-size:12px!important}}
 .scene[hidden]{display:none}.hlt{position:absolute;left:0;right:0;top:0;display:flex;align-items:baseline;gap:8px;padding:5px 10px 12px;background:linear-gradient(#0d0a14cc,#0000);color:#fff;font-size:calc(12.5px*var(--fc));pointer-events:none}.hlt b{color:#ffe45c;white-space:nowrap}.hlt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hib{position:absolute;right:8px;bottom:8px;z-index:2;min-height:28px;padding:2px 9px;border:1px solid #ffffff66;border-radius:8px;background:#14121bcc;color:#fff;font-size:calc(12.5px*var(--fc))}
+html{overscroll-behavior-y:none}.ptrb{position:relative;height:0;z-index:1;pointer-events:none}#ptr{position:absolute;left:0;right:0;top:0;height:42px!important;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;background:none;color:var(--mute);font-size:calc(13px*var(--fs));font-weight:500;opacity:0;transform:translateY(-42px)}#ptr svg{width:13px;height:13px;transition:transform .18s}#ptr[data-k=go]{color:var(--purple)}#ptr[data-k=go] svg{transform:rotate(180deg)}#ptr i{width:13px;height:13px;border:2px solid var(--edge);border-top-color:var(--purple);border-radius:50%;animation:ptrs .7s linear infinite}@keyframes ptrs{to{transform:rotate(1turn)}}
 </style>
 
 <script>
@@ -913,7 +914,7 @@ function render() {
   $('#nav').hidden = false;
   $('#nav div').innerHTML = TABS.map(([k, n]) => `<button data-a="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}>${icon(k)}${n}</button>`).join('');
   $('#view').innerHTML = (peek ? '<div class="peek"><b>일반 선수 화면</b><button data-a="peek">임원진 화면으로</button></div>' : '') + VIEW[tab](); openKey = keyNow(); slideSync(); brdKeep(); const al = alerts().length; $('#albtn').innerHTML = `<span>미확인 </span>알림: <b>${al}개</b>`; $('#albtn').className = al ? 'on' : ''; /* 화면을 그리면서 본 것으로 바뀐 라인업까지 센다 */
-  clearInterval(parkTimer); if ($('#hicv')) hiPlay($('#hicv'), hiClips(hiOf())); else if ($('#park')) { const g = soon(), l = g ? going(g) : playing(), cv = $('#park'), pr = !!g && isPr(g) && !isMatch(g); drawPark(cv, l, 0, pr); if (l.length && !matchMedia('(prefers-reduced-motion:reduce)').matches) { let t = 0; parkTimer = setInterval(() => cv.isConnected ? drawPark(cv, l, ++t, pr) : clearInterval(parkTimer), 260); } }
+  clearInterval(parkTimer); if ($('#hicv')) { const x = hiOf(); boxLoad(x.g); hiPlay($('#hicv'), hiClips(x)); } else if ($('#park')) { const g = soon(), l = g ? going(g) : playing(), cv = $('#park'), pr = !!g && isPr(g) && !isMatch(g); drawPark(cv, l, 0, pr); if (l.length && !matchMedia('(prefers-reduced-motion:reduce)').matches) { let t = 0; parkTimer = setInterval(() => cv.isConnected ? drawPark(cv, l, ++t, pr) : clearInterval(parkTimer), 260); } }
 }
 /* 홈 전광판: 리그 몇 번째 경기인지, 상대, 시간, 집합 시간, 장소와 올해 리그 성적 */
 const leagueNo = g => games().filter(x => x.kind === '리그' && !x.off && yOf(x.date) === yOf(g.date)).findIndex(x => x.id === g.id) + 1;
@@ -1216,9 +1217,9 @@ function warnForm() {
   dialog('경고 주기', `${sel('p', '누구에게 주나요?', [['', '고르세요'], ...ps.map(p => [p.id, `${p.name} (${p.no})`])], '')}${sel('c', '카드', [['Y', '옐로카드'], ['R', '레드카드']], 'Y')}${inp('d', '있었던 날', today(), `type="date" max="${today()}"`)}<label class="f">까닭 (100자까지)<textarea id="f-why" name="why" rows="3" maxlength="100"></textarea></label><p class="small mute">본인에게 알림이 갑니다. 한 번 준 경고는 지울 수 없고, 단장이 까닭을 적어 취소하면 취소한 기록으로 남습니다.</p>${save('경고 주기')}`, v => {
     if (!v.p) return '누구인지 골라주세요.'; if (!v.d || v.d > today()) return '날짜를 확인해 주세요.'; if (!v.why.trim()) return '까닭을 적어주세요.'; act('warn.add', { id: newId('w'), p: v.p, c: v.c, d: v.d, why: v.why.trim() }, '경고를 기록했습니다.'); setTimeout(warnView, 0); });
 }
-const warnOff = id => dialog('경고 취소', `${warnRow({ ...S.warns.find(x => x.id === id), seen: 1, p: '' })}${inp('off', '취소하는 까닭 (40자까지)', '', 'maxlength="40" autocomplete="off"')}${save('취소하기')}`, v => { if (!v.off.trim()) return '까닭을 적어주세요.'; act('warn.off', { id, off: v.off.trim() }, '경고를 취소했습니다.'); setTimeout(warnView, 0); });/* ---------- 하이라이트: 경기가 끝나면 홈의 배경 자리에서 도트 애니메이션이 돈다. 타자 3편, 투수 3편 ----------
+const warnOff = id => dialog('경고 취소', `${warnRow({ ...S.warns.find(x => x.id === id), seen: 1, p: '' })}${inp('off', '취소하는 까닭 (40자까지)', '', 'maxlength="40" autocomplete="off"')}${save('취소하기')}`, v => { if (!v.off.trim()) return '까닭을 적어주세요.'; act('warn.off', { id, off: v.off.trim() }, '경고를 취소했습니다.'); setTimeout(warnView, 0); });/* ---------- 하이라이트: 경기가 끝나면 홈의 배경 자리에서 도트 애니메이션이 돈다. 타자 3편, 투수 3편, 그리고 실제로 홈런을 친 경기에만 나오는 3편 ----------
    t(밀리초)만 주면 같은 그림이 나오게 해서, 어느 순간이든 그려 볼 수 있다 */
-const HIN = { b: ['담장 너머로', '조명탑 강타', '한라산 홈런'], p: ['불꽃 강속구', '춤추는 마구', '화염구'] }, HILEN = 8600;
+const HIN = { b: ['장타', '호수비', '홈 득점'], h: ['담장 너머로', '조명탑 강타', '한라산 홈런'], p: ['불꽃 강속구', '춤추는 마구', '화염구'] }, HILEN = 8600;
 const hiBuf = document.createElement('canvas'); hiBuf.width = 180; hiBuf.height = 104;
 const hiEase = v => 1 - (1 - v) ** 3, hiSeg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 /* 상대 팀: 같은 캐릭터의 보라색을 빨간색으로 바꾼다 */
@@ -1279,9 +1280,14 @@ function skDraw(x, spr, ox, oy, K, kind, o = {}) {
     leg(-3, bx, by, 1); leg(3, fx, fy, 0); if (o.back) { bat(); torso(); both(); head(); } else { torso(); head(); bat(); both(); } return [X(hx + qx), Y(hy + qy)];
   }
   const hand = () => { const w = arm(s1[0], s1[1], X(hx), Y(hy), hy > -30 && hx > 0 ? -1 : 1, 0, 13, 13); N.r(w[0] - 3, w[1] - 3, 7, 7, INK); N.r(w[0] - 2, w[1] - 2, 5, 5, skin); if (o.ball) N.ball(w[0] + 1, w[1] - 3, 2, o.ball); return w; };
-  const glove = () => { const w = arm(s2[0], s2[1], X(qx), Y(qy), 1, 1, 9, 9); N.r(w[0] - 5, w[1] - 6, 12, 12, INK); N.r(w[0] - 4, w[1] - 5, 10, 10, '#a05a2c'); N.r(w[0] - 3, w[1] - 4, 4, 3, '#c98048'); N.r(w[0] + 1, w[1] + 1, 4, 3, '#7b4020'); };
-  leg(-3, bx, by, 1); leg(3, fx, fy, 0); let w; if (hy < -36 && hx < nx + 14) { w = hand(); torso(); glove(); head(); } else if (hx > 0 && hx < 10) { torso(); w = hand(); glove(); head(); } else { glove(); torso(); head(); w = hand(); } return w;
+  const glove = () => { const w = arm(s2[0], s2[1], X(qx), Y(qy), 1, 1, o.gl || 9, o.gl || 9); if (o.bare) { N.r(w[0] - 3, w[1] - 3, 7, 7, INK); N.r(w[0] - 2, w[1] - 2, 5, 5, skin); return; } N.r(w[0] - 5, w[1] - 6, 12, 12, INK); N.r(w[0] - 4, w[1] - 5, 10, 10, '#a05a2c'); N.r(w[0] - 3, w[1] - 4, 4, 3, '#c98048'); N.r(w[0] + 1, w[1] + 1, 4, 3, '#7b4020'); if (o.got) N.ball(w[0], w[1] - 5, 2); };
+  leg(-3, bx, by, 1); leg(3, fx, fy, 0); let w; if (o.top) { torso(); w = hand(); head(); glove(); } else if (hy < -36 && hx < nx + 14) { w = hand(); torso(); glove(); head(); } else if (hx > 0 && hx < 10) { torso(); w = hand(); glove(); head(); } else { glove(); torso(); head(); w = hand(); } return w;
 }
+/* 달리기 한 걸음: a가 한 바퀴 돌면 두 걸음. 팔은 다리와 반대로 흔든다 */
+const skRun = a => { const c = Math.cos(a), q = Math.sin(a), b = Math.abs(Math.sin(a)) * 2; return [0, 0, -25 - b, 7, -43 - b, 3 + c * 15, -Math.max(0, q) * 11, 3 - c * 15, -Math.max(0, -q) * 11, 7 - c * 13, -31 - b - Math.max(0, -c) * 9, 9 + c * 13, -31 - b - Math.max(0, c) * 9, 4, .5]; };
+/* 발부터 미끄러지기 */
+const SKSL = [0, -4, -9, -19, -22, 23, -5, 10, 0, -30, -32, -25, -7, 5, 0], SKRD = [0, 0, -20, 4, -36, 13, 0, -13, 0, -4, -17, 10, -16, 7, 0], SKUP = [0, -3, -14, -2, -32, 12, 0, -14, 0, -13, -18, 21, -64, 6, 0];
+const skMix = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 /* 휘두른 자국: 지나온 자리의 배트 끝을 이어 부채꼴로 남긴다 */
 function skSwoosh(x, ox, oy, t, col = '255,255,255') { const N = hiPen(x); for (let i = 1; i < 16; i++) { const a = skAt(SKB, t - i * 6), m = skAt(SKB, t - i * 6 - 6); if (t - i * 6 < -110 || t - i * 6 > 210) continue; for (let u = 5; u < 10; u++) { const k = u / 9.5; N.line(ox + a[9] + a[11] * k, oy + a[10] + a[12] * k, ox + m[9] + m[11] * k, oy + m[10] + m[12] * k, 3, 3, `rgba(${col},${(.5 * (1 - i / 16) * k).toFixed(2)})`); } } }
 const skBat = (x, spr, ox, oy, t, o = {}) => { const K = skAt(SKB, t); if (t > -110 && t < 330) skSwoosh(x, ox, oy, t); return skDraw(x, spr, ox, oy, K, 'b', { bat: 1, back: t < -120 || t > 215, ...o }); };
@@ -1299,10 +1305,37 @@ function drawHi(cv, clip, t) {
   const still = { ...p, hand: '' }, body = (kind, st = 0) => dot(/^.N$/.test(kind) ? still : p, kind, st), tag = `${p.no ? p.no + '번 ' : ''}${callOf(p)}`;
   /* 첫 화면: 이름표 */
   if (t < 1100) {
-    const s = hiSeg(t, 0, 260), o = hiSeg(t, 900, 1100); near(200, () => { N.r(0, 0, 180, 104, '#3a1c6b'); for (let i = -6; i < 22; i++) for (let j = 0; j < 104; j += 2) N.r(i * 16 + j * .5 + (T / 14 % 16), j, 8, 2, '#4d2790'); N.r(0, 60, 180, 26, INK); N.r(0, 61, 180, 24, '#ffc83d'); N.r(0, 61, 180, 2, '#fff0a8'); B.drawImage(dot(p, clip.k === 'b' ? 'DH' : 'P'), Math.round(-50 + hiEase(s) * 64), 34); });
-    hiText(X, clip.mvp ? '오늘의 MVP' : '경기 하이라이트', 236 + (1 - hiEase(s)) * 200, 82, 25, '#ffffff', '#5d3c9b', 5); X.font = `900 25px ${parkFont}`; X.fillStyle = INK; X.textAlign = 'center'; X.fillText(tag, 236 + (1 - hiEase(s)) * 260, 147); if (o) flash(o); return;
+    const s = hiSeg(t, 0, 260), o = hiSeg(t, 900, 1100); near(200, () => { N.r(0, 0, 180, 104, '#3a1c6b'); for (let i = -6; i < 22; i++) for (let j = 0; j < 104; j += 2) N.r(i * 16 + j * .5 + (T / 14 % 16), j, 8, 2, '#4d2790'); N.r(0, 60, 180, 26, INK); N.r(0, 61, 180, 24, '#ffc83d'); N.r(0, 61, 180, 2, '#fff0a8'); B.drawImage(dot(p, clip.k === 'p' ? 'P' : clip.k === 'b' && v ? 'RF' : 'DH'), Math.round(-50 + hiEase(s) * 64), 34); });
+    hiText(X, clip.mvp ? '이번주 MVP' : '경기 하이라이트', 236 + (1 - hiEase(s)) * 200, 82, 25, '#ffffff', '#5d3c9b', 5); X.font = `900 25px ${parkFont}`; X.fillStyle = INK; X.textAlign = 'center'; X.fillText(tag, 236 + (1 - hiEase(s)) * 260, 147); if (o) flash(o); return;
   }
-  if (clip.k === 'b') {
+  /* 끝 화면: 햇살 무늬 위에 장면 이름과 그 경기의 실제 기록 */
+  const ending = (title, col, from) => { const [c0, c1, edge] = col; near(260, () => { N.r(0, 0, 180, 104, c0); for (let i = 0; i < 24; i++) { const q = i / 24 * 6.283 + T / 2600; if (i % 2) N.line(46, 60, 46 + Math.cos(q) * 170, 60 + Math.sin(q) * 170, 1, 9, c1); } const F = [0, 0, -25, 0, -43, 7, 0, -7, 0, -27, -58 + Math.sin(T / 110) * 4, 13, -27, 7, 0]; if ((T / 300 | 0) % 2) { F[2] += 1; F[4] += 1; } skDraw(B, body('PN'), 44, 99, F, 'p', { skin, bare: 1 }); });
+    const e = hiSeg(t, from + 150, from + 380); const big = clip.mvp ? '이번주 MVP' : title; if (e > 0) hiText(X, big, 246, 66, (big.length > 5 ? 31 : 40) * (1 + (1 - hiEase(e)) * 1.2), '#ffffff', edge, 7); const f = hiSeg(t, from + 500, from + 700); if (f > 0) { hiText(X, tag, 246, 116, 22); [...(clip.mvp && title !== '오늘의 MVP' ? [title.replace('!', '')] : []), ...(clip.line || [])].forEach((l, i) => hiText(X, l, 246, 143 + i * 24, 17, '#ffffff', INK, 3)); } conf(24); if (t > 8350) flash((t - 8350) / 250); };
+  const dust = (x, y, n, k) => { for (let i = 0; i < n; i++) { const a = i * 2.4, d = k * (8 + i * 7 % 22); N.r(x + Math.cos(a) * d, y - Math.abs(Math.sin(a)) * d * .7, 3 + i % 3, 3 + i % 2, i % 3 ? '#e6b98a' : '#f4dcc0'); } }, grass = () => { for (let j = 80; j < 104; j++) { B.fillStyle = j < 82 ? '#2f7a43' : (j >> 2) & 1 ? '#4da556' : '#58ae5e'; B.fillRect(0, j, 180, 1); } }, base = (x, y) => { N.r(x - 8, y - 1, 17, 5, INK); N.r(x - 7, y, 15, 3, '#ffffff'); N.r(x - 7, y + 2, 15, 1, '#c9c3d6'); };
+  if (clip.k === 'b' && v === 1) {
+    /* 호수비: 낮은 자세로 기다리다 달려가 몸을 던진다 */
+    if (t < 2100) { const s = hiSeg(t, 1400, 2100); near(40, () => { grass(); const F = SKRD.slice(); F[2] += Math.sin(T / 160); F[4] += Math.sin(T / 160); skDraw(B, body('PN'), 58, 96, F, 'p', { skin, gl: 11 }); if (s > 0) { for (let i = 1; i < 8; i++) N.r(178 - s * 60 + i * 5, 14 + s * 6 - i * .5, 3, 2, '#ffffff88'); N.ball(178 - s * 60, 14 + s * 6, 1); } }); cap('타구가 온다!', hiSeg(t, 1550, 1750), 184, 24, 262); return; }
+    if (t < 3500) { const s = hiSeg(t, 2100, 3500); near(40 + s * 330, () => { grass(); lines('#ffffff55', 12); skDraw(B, body('PN'), 60 + s * 12, 97, skRun(T / 62), 'p', { skin }); dust(52 + s * 12, 97, 4, (T % 240) / 240 * .6); const x = 172 - s * 22, y = 22 + s * 22; for (let i = 1; i < 9; i++) N.r(x + i * 4, y - i * 2.6, 3, 3, '#ffffff88'); N.ball(x, y, 2); }); return; }
+    if (t < 6200) {
+      const u = hiSeg(t, 3500, 4500), g9 = hiSeg(t, 4500, 5300), up = hiSeg(t, 5400, 5800), px = 38 + hiEase(u) * 34 + hiEase(g9) * 16, py = 97 - Math.sin(Math.min(1, u * 1.04) * Math.PI) * 26 - 7 * u * (1 - up), an = (u < 1 ? hiEase(Math.min(1, u * 1.7)) * 84 : 88) * (1 - up) * Math.PI / 180;
+      near(370, () => { grass(); if (u < 1) lines('#ffffff44', 8); const F = up > 0 ? skMix([0, 0, -20, 0, -38, 5, -2, -6, -4, -10, -30, 20, -72, 5, 0], SKUP, up) : [0, 0, -24, 1, -42, 5 + Math.sin(T / 90) * 3 * (1 - g9), -1, -6 - Math.sin(T / 90) * 3 * (1 - g9), -5, -13, -30, 20, -74, 5, 1]; const got = u > .82;
+        if (g9 > 0 && up < .5) dust(px - 6, 98, 14, .3 + g9 * .9 * (1 - up)); B.save(); B.translate(Math.round(px), Math.round(py)); B.translate(0, -10 * Math.sin(an)); B.rotate(an); skDraw(B, body('PN'), 0, an > .1 ? 12 : 0, F, 'p', { skin, gl: 20, got, top: 1 }); B.restore();
+        if (!got) { const k = u / .82, x = 172 - k * 37, y = 36 + k * 48; for (let i = 1; i < 8; i++) N.r(x + i * 3, y - i * 3, 3, 3, '#ffffff99'); N.ball(x, y, 2); } if (u > .82 && u < 1) N.burst(135, 84, (u - .82) * 90, 10, ['#ffffff', '#ffe45c'], 3); }, u > .82 && u < 1 ? 2 : 0);
+      if (t > 4300 && t < 4380) flash(.6 - (t - 4300) / 140); cap('잡았다!', hiSeg(t, 4450, 4650), 40, 32, 84); if (up > 0) cap('아웃!', hiSeg(t, 5650, 5850), 40, 32, 280); return;
+    }
+    return ending('호수비!', ['#174a3a', '#1f6349', '#2b9d5b'], 6200);
+  }
+  if (clip.k === 'b' && v === 2) {
+    /* 홈 득점: 3루에서 달려와 홈으로 미끄러진다. 공은 바깥에서 들어온다 */
+    if (t < 3300) { const s = hiSeg(t, 1100, 3300); near(20 + s * 360, () => { lines('#ffffff55', 14); if (s < .25) base(66 - s * 420, 97); skDraw(B, body('BN'), 62 + s * 14, 97, skRun(T / 58), 'p', { skin, bare: 1 }); dust(54 + s * 14, 97, 5, (T % 230) / 230 * .7); }); cap('홈으로 달린다!', hiSeg(t, 1500, 1700), 184, 26); return; }
+    if (t < 6200) {
+      const run = hiSeg(t, 3300, 3900), sl = hiSeg(t, 3900, 5000), k = hiEase(sl), hit = t - 4720;
+      near(400, () => { base(128, 98); const ball = hiSeg(t, 3600, 4700), px = 20 + run * 34 + k * 48; B.save(); B.translate(170, 0); if (sl > .8) B.translate(-4, 0); B.drawImage(foe('C'), -30, 34); B.restore(); if (sl > 0) dust(px + 4, 98, 18, .25 + k * .9); const F = sl > 0 ? skMix(skRun(3.2), SKSL, Math.min(1, sl * 3.4)) : skRun(T / 58); skDraw(B, body('BN'), px, sl > 0 ? 98 : 97, F, 'p', { skin, bare: 1 }); if (ball < 1) { const x = 178 - ball * 34, y = 2 + ball * 66; for (let i = 1; i < 8; i++) N.r(x + i * 1.6, y - i * 4, 3, 3, '#ffffff88'); N.ball(x, y, 2); } if (hit > 0 && hit < 300) N.burst(130, 92, 4 + hit / 10, 12, ['#ffffff', '#ffe45c', '#e6b98a'], 3); }, hit > 0 && hit < 260 ? 3 : 0);
+      if (hit > 0 && hit < 80) flash(.6 - hit / 150); cap('세이프!', hiSeg(t, 5000, 5200), 42, 40); return;
+    }
+    return ending('득점!', ['#5a3408', '#74460f', '#d9852b'], 6200);
+  }
+  if (clip.k !== 'p') {
     /* 타석: 노려보고 휘두른다 */
     if (t < 3100) {
       /* 공이 맞기 직전부터는 느린 화면으로 돌린다 */
@@ -1311,6 +1344,12 @@ function drawHi(cv, clip, t) {
         if (after >= 90) { const d = (after - 90) / 4.2; for (let i = 1; i < 9; i++) if (d > i * 5) N.r(110 + (d - i * 5) * .95, 66 - (d - i * 5) * .8, 3, 3, i < 4 ? '#ffffff' : '#ffe45c'); N.ball(110 + d * .95, 66 - d * .8, 2); }
         skBat(B, body('BN'), ox, oy, m); if (after >= 0 && after < 260) { N.burst(106, 67, 4 + after / 13, 12, ['#ffffff', '#ffe45c', '#ff8a3d'], 4); N.burst(106, 67, 2 + after / 22, 8, '#ffffff', 3, .4); if (after < 90) N.ball(106, 67, 2); } }, after > 0 && after < 300 ? 3 : 0);
       if (after >= 0 && after < 80) flash(.75 - after / 110); if (after > 130) cap('따악!', hiSeg(after, 130, 330), 40, 34, 282); return;
+    }
+    if (clip.k === 'b') {
+      /* 장타: 외야를 가르고 담장을 맞힌다. 주자는 베이스로 미끄러진다 */
+      if (t < 4700) { const s = hiSeg(t, 3100, 4100), e = hiSeg(t, 4100, 4700); wide(-20 + s * 100, 30, 1.2); const bx = s < 1 ? 10 + s * 250 : 260 - e * 60, y = s < 1 ? 160 - Math.sin(s * 2.7) * 60 - s * 26 : 108 + e * 46 - Math.abs(Math.sin(e * 6)) * 12, f = foe('RF', (T / 110 | 0) % 2 + 1); X.drawImage(f, Math.round(96 + s * 84 + e * 16), 116); if (s < 1) for (let i = 1; i < 12; i++) { const q = Math.max(0, s - i * .02); G9.r(10 + q * 250, 160 - Math.sin(q * 2.7) * 60 - q * 26, 4 - (i / 4 | 0), 4 - (i / 4 | 0), i < 5 ? '#ffffff' : '#ffe45c'); } G9.ball(bx, y, 2); if (e > 0 && e < .5) G9.burst(260, 108, e * 50, 10, ['#ffffff', '#ffe45c'], 3); cap(clip.one ? '빠졌다!' : '외야를 갈랐다!', hiSeg(t, 4130, 4330), 40, 30); return; }
+      if (t < 6300) { const run = hiSeg(t, 4700, 5400), sl = clip.one ? 0 : hiSeg(t, 5400, 6000), k = hiEase(sl), all = hiSeg(t, 4700, 6300); near(80 + run * 200, () => { lines('#ffffff55', 12); if (run >= .55) base(clip.one ? 128 : 138, 98); const px = clip.one ? 24 + all * 128 : 26 + run * 44 + k * 42; if (sl > 0) dust(px + 4, 98, 18, .2 + k * .9); else dust(px - 10, 97, 5, (T % 230) / 230 * .7); skDraw(B, body('BN'), px, sl > 0 ? 98 : 97, sl > 0 ? skMix(skRun(3.2), SKSL, Math.min(1, sl * 3)) : skRun(T / 58), 'p', { skin, bare: 1 }); }); if (sl > .85) cap('세이프!', hiSeg(sl, .85, 1), 42, 34); return; }
+      return ending(clip.title || '장타!', ['#20306a', '#2b3f86', '#2f6db0'], 6300);
     }
     if (v === 0) {
       if (t < 5600) { const s = hiSeg(t, 3100, 4500), e = hiSeg(t, 4500, 5600); wide(-60 + s * 90, -40, 1.15); const bx = 20 + s * 250, y = 170 - Math.sin(s * 2.35) * 150 - s * 18; const f = foe('RF', (T / 120 | 0) % 2 + 1); X.drawImage(f, Math.round(140 + Math.min(1, s * 1.2) * 90), 112); if (s < 1) { for (let i = 1; i < 12; i++) { const q = Math.max(0, s - i * .018); G9.r(20 + q * 250, 170 - Math.sin(q * 2.35) * 150 - q * 18, 4 - (i / 4 | 0), 4 - (i / 4 | 0), i < 5 ? '#ffffff' : '#ffe45c'); } G9.ball(bx, y, 2); } else { G9.burst(270, 46, 4 + e * 26, 12, ['#ffe45c', '#ffffff'], 3); firework(80, 50, e * 1.3, '#ff6a4d'); firework(190, 34, e * 1.3 - .25, '#6fe0ff'); firework(300, 58, e * 1.3 - .4, '#ffd24a'); } if (s >= 1) cap('넘어갔다!', hiSeg(t, 4560, 4800), 178, 30); return; }
@@ -1323,7 +1362,7 @@ function drawHi(cv, clip, t) {
       if (t < 5900) { const s = hiSeg(t, 3100, 4900), e = hiSeg(t, 4900, 5900); wide(10, -120, 1.25 + s * .35); const bx = 40 + s * 150, y = 215 - hiEase(s) * 175, w = Math.max(0, Math.round(3 - s * 3)); if (s < 1) { for (let i = 1; i < 9; i++) { const q = Math.max(0, s - i * .025); G9.r(40 + q * 150, 215 - hiEase(q) * 175, 3, 3, '#ffffffaa'); } G9.ball(bx, y, w); } else { const d = Math.sin(e * Math.PI) * 26; G9.r(190 - d, 39, d * 2 + 1, 2, '#ffffff'); G9.r(189, 40 - d, 2, d * 2 + 1, '#ffffff'); G9.r(186, 36, 8, 8, '#fff6cf'); G9.burst(190, 40, d * .6, 4, '#ffe45c', 3, .785); } if (e > .1) cap('한라산을 넘겼다!', hiSeg(e, .1, .35), 178, 28); return; }
       const s = hiSeg(t, 5900, 8600); wide(0, 60, 1.05); const mates = clip.m || [], jump = i => Math.abs(Math.sin(T / 150 + i * .9)) * 16; mates.slice(0, 6).forEach((m, i) => { X.drawImage(dot(m, 'RF', (T / 150 + i | 0) % 2 + 1), Math.round([18, 66, 112, 206, 250, 296][i]), Math.round(118 - jump(i))); }); X.save(); X.translate(132, 60 - jump(9) * .7); X.scale(2, 2); hiArm(X, body('PN', 0), 0, 0, -46 + Math.sin(T / 120) * 12, { skin }); X.restore(); for (let i = 0; i < 30; i++) { const q = (T / 700 + i / 30) % 1, sd = i % 2 ? 1 : -1; G9.r(180 + sd * (100 - q * 90) + i % 5 * 3, 120 - Math.sin(q * 3.14) * 90 + i % 4 * 4, 3, 3, i % 3 ? '#8fdcff' : '#ffffff'); } conf(30);
     }
-    cap('홈 런 !', hiSeg(t, v === 2 ? 6100 : v ? 7000 : 5800, v === 2 ? 6350 : v ? 7250 : 6050), 32, 36); cap(tag, hiSeg(t, 6500, 6750), 188, 21); if (t > 8350) flash((t - 8350) / 250); return;
+    cap(clip.mvp ? '이번주 MVP' : '홈 런 !', hiSeg(t, v === 2 ? 6100 : v ? 7000 : 5800, v === 2 ? 6350 : v ? 7250 : 6050), 32, 36); cap([tag, ...(clip.line || []).slice(0, 1)].join(' · '), hiSeg(t, 6500, 6750), 188, clip.line?.length ? 17 : 21); if (t > 8350) flash((t - 8350) / 250); return;
   }
   /* 투수 */
   const hot = v === 2, spin = v === 1, bc = hot ? '#ffd24a' : spin ? '#d9a6ff' : '#fffdf6', trail = (P9, a, b, d, dx, dy, big = 1) => { for (let i = d; i > 0; i--) { const c = hot ? ['#fff6cf', '#ffd24a', '#ff8a3d', '#e5383b', '#8f1418'][Math.min(4, i * 5 / d | 0)] : spin ? i % 2 ? '#d9a6ff' : '#8a45d6' : i < d / 2 ? '#ffffff' : '#ffffff88', w = Math.max(1, Math.round((hot ? 6 : 3) * big * (1 - i / (d + 2)))); P9.r(a - dx * i - w / 2, b - dy * i - w / 2 + (hot ? Math.sin(T / 40 + i) * 2 : 0), w, w, c); } };
@@ -1348,14 +1387,28 @@ function drawHi(cv, clip, t) {
   }
   const q = hiSeg(t, 6000, 8600); near(260, () => { N.r(0, 0, 180, 104, hot ? '#5e0d10' : spin ? '#2b1650' : '#26304f'); for (let i = 0; i < 24; i++) { const r0 = i / 24 * 6.283 + T / 2600; N.line(60, 60, 60 + Math.cos(r0) * 160, 60 + Math.sin(r0) * 160, 1, 9, i % 2 ? hot ? '#7d1a20' : spin ? '#3f2672' : '#344270' : hot ? '#5e0d10' : spin ? '#2b1650' : '#26304f'); } if (hot) for (let i = 0; i < 40; i++) { const h = (T / 12 + i * 13) % 60; N.r(i * 41 % 180, 104 - h, h > 40 ? 2 : 5, h > 40 ? 2 : 5, ['#ffd24a', '#ff8a3d', '#e5383b'][i % 3]); } hiArm(B, body('PN', (T / 300 | 0) % 2 ? 0 : 1), 34, 30 - Math.round(Math.abs(Math.sin(T / 170)) * 3), -46 + Math.sin(T / 110) * 12, { skin }); });
   const n = hot ? 3 : 1; for (let i = 0; i < n; i++) { const e = hiSeg(t, 6150 + i * 260, 6350 + i * 260); if (e > 0) hiText(X, 'K', hot ? 212 + i * 52 : 268, 82, (hot ? 62 : 96) * (1 + (1 - hiEase(e)) * 1.6), '#ffffff', hot ? '#e5383b' : spin ? '#8a45d6' : '#1c6fa8', 8); }
-  { const e = hiSeg(t, 6900, 7120); if (e > 0) hiText(X, '삼 진 !', 268, 150, 30 * (1 + (1 - hiEase(e)) * 1.2)); } cap(tag, hiSeg(t, 7100, 7320), 188, 21); if (t > 8350) flash((t - 8350) / 250);
+  { const e = hiSeg(t, 6900, 7120); if (e > 0) hiText(X, '삼 진 !', 268, 150, 30 * (1 + (1 - hiEase(e)) * 1.2)); } cap([tag, ...(clip.line || []).slice(0, 1)].join(' · '), hiSeg(t, 7100, 7320), 188, clip.line?.length ? 17 : 21); if (t > 8350) flash((t - 8350) / 250);
 }
 /* 어떤 경기를 보일지: 경기가 끝나고 24시간은 뛴 선수들로, MVP가 정해지면 그때부터 24시간은 MVP로 */
 const hiOf = () => { const now = Date.now(); for (const g of [...S.games].filter(x => mvpOk(x) && x.date <= today()).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 3)) { if (!(g.rs !== '' || now >= endOf(g))) continue; const m = mvpOf(g).res, cl = mvpClose(g); if (m?.length ? now >= cl && now < cl + 864e5 : now < endOf(g) + 864e5) return { g, mvp: !!m?.length }; } return null; };
+/* 협회 기록에서 이 선수가 한 일. 기록이 아직 없으면 null */
+function hiRec(g, p) {
+  const c = boxC[g.id]?.box; if (!c?.l.length) return null; const one = k => { const x = c.l.find(q => q.k === k && q.p === p.id); return x ? robj(RCOL[k], x.v) : null; }, f = (c.fld || []).filter(x => x[0] === p.id).sort((x, y) => y[2] - x[2]); return { b: one('b'), p: one('p'), f, know: !!c.fld };
+}
+/* 기록에 있는 장면만 고른다. 기록이 아직 없으면 숫자 없이 보인다 */
+function hiOwn(g, p, isP, base) {
+  const r = hiRec(g, p), out = [], add = (k, v, o = {}) => out.push({ ...base, p, k, v, ...o }); if (!r) { if (isP) [0, 1, 2].forEach(v => add('p', v)); else [0, 1, 2].forEach(v => add('b', v, v ? {} : { title: '강한 타구!' })); return out; }
+  const n = (o, k) => +o?.[k] || 0, b = r.b, bl = b ? [`${n(b, '타수')}타수 ${n(b, '안타')}안타${n(b, '타점') ? ` ${n(b, '타점')}타점` : ''}${n(b, '득점') ? ` ${n(b, '득점')}득점` : ''}`] : [], z = [...g.id + p.id].reduce((t, x) => t * 31 + x.charCodeAt(0) >>> 0, 7) % 3;
+  if (r.p && n(r.p, '삼진')) [0, 1, 2].slice(0, Math.min(3, n(r.p, '삼진'))).forEach(v => add('p', v, { line: [`${rshow('이닝', r.p.이닝)}이닝 삼진 ${n(r.p, '삼진')}개`] }));
+  if (n(b, '홈런')) add('h', z, { line: bl }); if (n(b, '3루타')) add('b', 0, { title: '3루타!', line: bl }); else if (n(b, '2루타')) add('b', 0, { title: '2루타!', line: bl }); else if (n(b, '안타') && !n(b, '홈런')) add('b', 0, { title: '안타!', one: 1, line: bl });
+  const f = r.f.filter(x => x[2] > 0 && x[1] !== 'P')[0]; if (f) add('b', 1, { line: [`${POS[f[1]] || ''} 타구 ${f[2]}개 처리`] }); if (n(b, '득점')) add('b', 2, { line: bl }); return out;
+}
 function hiClips({ g, mvp }) {
-  const L = S.lineups[g.id] || { pos: {}, order: [] }, play = L.order.map(P).filter(Boolean), all = play.length ? play : going(g), pit = P(L.pos.P), c = P(L.pos.C), isP = p => pit ? p.id === pit.id : p.pos === 'P', mk = (p, v) => ({ p, k: isP(p) ? 'p' : 'b', v, mvp, c, m: all.filter(x => x.id !== p.id) });
-  if (mvp) { const l = mvpTop(mvpOf(g).res).map(x => P(x[0])).filter(Boolean); return [0, 1, 2].flatMap(v => l.map(p => mk(p, v))); }
-  const bs = all.filter(p => !isP(p)), z = [...g.id].reduce((t, x) => t * 31 + x.charCodeAt(0) >>> 0, 7), pick = i => bs[(z + i * 3) % bs.length]; return bs.length ? [0, 1, 2].flatMap(v => [mk(pick(v), v), ...(pit ? [mk(pit, v)] : [])]) : pit ? [0, 1, 2].map(v => mk(pit, v)) : [];
+  const L = S.lineups[g.id] || { pos: {}, order: [] }, play = L.order.map(P).filter(Boolean), all = play.length ? play : going(g), pit = P(L.pos.P), c = P(L.pos.C), isP = p => pit ? p.id === pit.id : p.pos === 'P', own = p => hiOwn(g, p, isP(p), { mvp, c, m: all.filter(x => x.id !== p.id) });
+  if (mvp) { const l = mvpTop(mvpOf(g).res).map(x => P(x[0])).filter(Boolean), k = l.map(own), out = []; for (let i = 0; i < 6; i++) k.forEach(x => { if (x[i]) out.push(x[i]); }); return out.length ? out : l.map(p => ({ p, k: 'b', v: 0, mvp, title: '오늘의 MVP', c, m: all.filter(x => x.id !== p.id) })); }
+  /* 투표 중: 장면마다 그 장면이 기록에 있는 선수를 고르게 한 명씩 */
+  const z = [...g.id].reduce((t, x) => t * 31 + x.charCodeAt(0) >>> 0, 7), pool = [...new Set([...all, ...(pit ? [pit] : [])])].map(own), used = new Set(), out = [], pick = f => { const l = pool.flat().filter(f), q = l.filter(x => !used.has(x.p.id)), w = q.length ? q : l; if (!w.length) return; const x = w[(z + out.length * 3) % w.length]; used.add(x.p.id); out.push(x); };
+  pick(x => x.k === 'h'); pick(x => x.k === 'b' && x.v === 0 && !x.one); pick(x => x.k === 'p'); pick(x => x.k === 'b' && x.v === 1); pick(x => x.k === 'b' && x.v === 2); if (out.length < 3) pick(x => x.k === 'b' && x.v === 0); return out;
 }
 let hiT = 0;
 function hiPlay(cv, clips) {
@@ -1364,7 +1417,7 @@ function hiPlay(cv, clips) {
 }
 const hiHead = ({ g, mvp }) => { const w = +g.rs - +g.ra; return `<div class="hlt"><b>${mvp ? 'MVP 하이라이트' : '경기 하이라이트'}</b><span>${md(g.date)} ${esc(vsName(g))}${g.rs !== '' ? ` ${g.rs}:${g.ra} ${w > 0 ? '승' : w < 0 ? '패' : '무'}` : ''}${mvp ? '' : ', MVP 투표 중'}</span></div>`; };
 function hiView() {
-  const me = P(S.me.id) || playing()[0], ps = playing(), who = P(cur.hw) || me, k = cur.hk || 'b', v = cur.hv || 0; dialog('하이라이트 미리보기', `<canvas id="hipv" width="360" height="207" style="width:100%;border-radius:10px;display:block" role="img" aria-label="하이라이트 ${HIN[k][v]}"></canvas><div class="chips">${['b', 'p'].flatMap(q => HIN[q].map((n, i) => `<button type="button" data-a="hipick" data-v="${q}${i}" aria-pressed="${q === k && i === v}">${q === 'b' ? '타자' : '투수'} ${n}</button>`)).join('')}</div>${sel('hiw', '주인공', ps.map(p => [p.id, p.name]), who.id)}<p class="small mute">경기가 끝나면 24시간 동안 그 경기에 뛴 선수로, MVP가 정해지면 다시 24시간 동안 MVP로 홈에서 돌아갑니다.</p>`);
+  const me = P(S.me.id) || playing()[0], ps = playing(), who = P(cur.hw) || me, k = cur.hk || 'b', v = cur.hv || 0; dialog('하이라이트 미리보기', `<canvas id="hipv" width="360" height="207" style="width:100%;border-radius:10px;display:block" role="img" aria-label="하이라이트 ${HIN[k][v]}"></canvas><div class="chips">${['b', 'p', 'h'].flatMap(q => HIN[q].map((n, i) => `<button type="button" data-a="hipick" data-v="${q}${i}" aria-pressed="${q === k && i === v}">${{ b: '타자', p: '투수', h: '홈런' }[q]} ${n}</button>`)).join('')}</div>${sel('hiw', '주인공', ps.map(p => [p.id, p.name]), who.id)}<p class="small mute">경기가 끝나면 24시간 동안 그 경기에 뛴 선수로, MVP가 정해지면 다시 24시간 동안 MVP로 홈에서 돌아갑니다. 협회 기록이 들어오면 기록에 있는 장면만 나옵니다. 홈런은 실제로 친 경기에만 나옵니다.</p>`);
   hiPlay($('#hipv'), [{ p: who, k, v, mvp: true, m: ps.filter(x => x !== who) }]);
 }
 document.addEventListener('change', e => { if (e.target.id === 'f-hiw') { cur.hw = e.target.value; hiView(); } });const mvpBadge = p => { if (!badgeC) { queueMicrotask(calcOff); badgeC = new Map(); [...new Set(S.games.filter(mvpOk).map(g => yOf(g.date)))].sort().reverse().forEach(y => mvpSeason(y).rows.forEach(x => { if (x.mvp) badgeC.set(x.id, (badgeC.get(x.id) || '') + `<span class="bdg" aria-label="${y}년 MVP ${x.mvp}회">${y.slice(2)} MVP<b>${x.mvp}</b></span>`); })); } return badgeC.get(p.id) || ''; };
@@ -2175,7 +2228,7 @@ const boxC = {};
 async function boxLoad(g) {
   const at = S.site?.at || 'x', c = boxC[g.id]; if (c && c.at === at && !c.err) return; const me = boxC[g.id] = { at };
   try { if (DEMO) { const l = []; Object.entries(S.recs || {}).forEach(([p, rs]) => rs.forEach(r => { if (r.y === g.date.slice(0, 4) && ['b', 'p'].includes(r.k)) (r.g || []).forEach(v => { if (v[0] === g.date.slice(5).replace('-', '.')) l.push({ k: r.k, p, nm: '', o: v[1], s: v[2], w: v[3], v: v[4] }); }); })); me.box = { l, err: [], e: '' }; } else me.box = (await call('site.game', { g: g.id })).box; } catch (e) { me.err = e.message; }
-  if ($('#lpbx') && lpNow()?.id === g.id) $('#lpbx').innerHTML = boxHtml(g, 1);
+  if ($('#lpbx') && lpNow()?.id === g.id) $('#lpbx').innerHTML = boxHtml(g, 1); if ($('#hicv')) { const x = hiOf(); if (x?.g.id === g.id && me.box?.l.length) hiPlay($('#hicv'), hiClips(x)); }
 }
 const lpNow = () => { const l = linePast(); return l[Math.max(0, l.findIndex(x => x.id === cur.lp))]; };
 function boxHtml(g, again) {
@@ -3290,10 +3343,17 @@ if (!DEMO) { /* 홈 화면에 추가했을 때 앱처럼 열리게 한다 */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !waiting && !$('#dlg').open) start(true); });
 }
 /* 맨 위에서 아래로 당기면 새로고침 */
-let pull = null; const pullEnd = () => { const go = pull?.d > 80; pull = null; $('#ptr').style.height = ''; if (go) freshen(); };
-document.addEventListener('touchstart', e => { pull = e.touches.length === 1 && scrollY <= 0 && S && !$('#nav').hidden && !$('#dlg').open && !drag && !fd && !e.target.closest('.grip,.field button,input,select,textarea') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0 } : null; }, { passive: true });
-document.addEventListener('touchmove', e => { if (!pull) return; const t = e.touches[0], d = t.clientY - pull.y; if (scrollY > 0 || drag || fd || Math.abs(t.clientX - pull.x) > Math.max(24, d)) { pull = null; $('#ptr').style.height = ''; return; } pull.d = d; $('#ptr').style.height = d > 14 ? Math.min(54, d * .5) + 'px' : ''; $('#ptr').textContent = d > 80 ? '놓으면 새로고침' : '아래로 당기면 새로고침'; }, { passive: true });
-document.addEventListener('touchend', pullEnd); document.addEventListener('touchcancel', () => { pull = null; $('#ptr').style.height = ''; });
+let pull = null, ptrOn = 0; const PTRH = 42;
+const ptrTo = (y, ease) => { const e = $('#ptr'), v = $('#view'), k = ease ? 'transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s' : 'none'; v.style.transition = e.style.transition = k; v.style.transform = y ? `translateY(${y}px)` : ''; e.style.transform = `translateY(${y - PTRH}px)`; e.style.opacity = Math.min(1, y / 30); };
+const ptrSay = k => { const e = $('#ptr'); if (e.dataset.k === k) return; e.dataset.k = k; e.innerHTML = k === 'load' ? '<i></i>새로고침 중' : `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v9M2.500 6.500 6 10l3.500-3.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>${k === 'go' ? '놓으면 새로고침' : '아래로 당기면 새로고침'}`; };
+const ptrBack = () => { ptrTo(0, 1); setTimeout(() => { if (!pull && !ptrOn) { const v = $('#view'); v.style.transition = v.style.transform = ''; } }, 320); };
+const pullEnd = async () => { const p = pull; pull = null; if (!p?.y) return; if (p.y < PTRH) return ptrBack(); ptrOn = 1; ptrSay('load'); ptrTo(PTRH, 1); const t0 = Date.now(); try { await freshen(); } finally { setTimeout(() => { ptrOn = 0; ptrBack(); }, Math.max(0, 450 - (Date.now() - t0))); } };
+document.addEventListener('touchstart', e => { pull = !ptrOn && e.touches.length === 1 && scrollY <= 0 && S && !$('#nav').hidden && !$('#dlg').open && !drag && !fd && !e.target.closest('.grip,.field button,input,select,textarea') ? { x: e.touches[0].clientX, t: e.touches[0].clientY, y: 0 } : null; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!pull) return; const t = e.touches[0], d = t.clientY - pull.t, dx = Math.abs(t.clientX - pull.x); if (!pull.y && (d < -4 || dx > Math.max(10, d)) || scrollY > 0 || drag || fd || e.touches.length > 1) { if (pull.y) ptrBack(); pull = null; return; }
+  if (d < 8 && !pull.y) return; if (e.cancelable) e.preventDefault(); const q = Math.max(0, d - 8); pull.y = Math.max(.1, 78 * (1 - 1 / (q * .009 + 1)) * 1.25); ptrSay(pull.y >= PTRH ? 'go' : 'pull'); ptrTo(pull.y);
+}, { passive: false });
+document.addEventListener('touchend', pullEnd); document.addEventListener('touchcancel', () => { const p = pull; pull = null; if (p?.y) ptrBack(); });
 window.claude?.hot?.snapshot?.(() => ({ tab, cur }));
 const go = d => { if (d?.tab) { tab = d.tab; Object.assign(cur, d.cur); } start(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(go) : go(window.claude?.hot?.data);
