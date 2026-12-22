@@ -1456,7 +1456,7 @@ function drawHi(cv, clip, t) {
   }
   /* 끝 화면: 햇살 무늬 위에 이번주 MVP와 이름 */
   const ending = (title, col, from) => { const [c0, c1, edge] = col; near(260, () => { N.r(0, 0, 180, 104, c0); for (let i = 0; i < 24; i++) { const q = i / 24 * 6.283 + T / 2600; if (i % 2) N.line(46, 60, 46 + Math.cos(q) * 170, 60 + Math.sin(q) * 170, 1, 9, c1); } hiArm(B, body('PN'), 20, 31 + ((T / 300 | 0) % 2 ? 1 : 0), -52 + Math.sin(T / 110) * 9, { skin, bare: clip.v !== 1 && clip.v !== 3 }); });
-    const e = hiSeg(t, from + 150, from + 380); const big = clip.mvp ? '이번주 MVP' : title; if (e > 0) hiText(X, big, 246, 66, (big.length > 5 ? 31 : 40) * (1 + (1 - hiEase(e)) * 1.2), '#ffffff', edge, 7); const f = hiSeg(t, from + 500, from + 700); if (f > 0) hiText(X, tag, 246, 122, 25); conf(24); if (t > 8350) flash((t - 8350) / 250); };
+    const e = hiSeg(t, from + 150, from + 380); const big = clip.mvp ? '이번주 MVP' : title; if (e > 0) hiText(X, big, 246, 66, (big.length > 5 ? 31 : 40) * (1 + (1 - hiEase(e)) * 1.2), '#ffffff', edge, 7); const f = hiSeg(t, from + 500, from + 700); if (f > 0) hiText(X, tag, 246, 122, Math.min(25, 220 / tag.length)); conf(24); if (t > 8350) flash((t - 8350) / 250); };
   const dust = (x, y, n, k) => { for (let i = 0; i < n; i++) { const a = i * 2.4, d = k * (8 + i * 7 % 22); N.r(x + Math.cos(a) * d, y - Math.abs(Math.sin(a)) * d * .7, 3 + i % 3, 3 + i % 2, i % 3 ? '#e6b98a' : '#f4dcc0'); } }, grass = () => { for (let j = 80; j < 104; j++) { B.fillStyle = j < 82 ? '#2f7a43' : (j >> 2) & 1 ? '#4da556' : '#58ae5e'; B.fillRect(0, j, 180, 1); } }, base = (x, y) => { N.r(x - 8, y - 1, 17, 5, INK); N.r(x - 7, y, 15, 3, '#ffffff'); N.r(x - 7, y + 2, 15, 1, '#c9c3d6'); };
   if (clip.k === 'b' && v === 1) {
     /* 호수비: 낮은 자세로 기다리다 달려가 몸을 던진다 */
@@ -1613,9 +1613,9 @@ function drawHi(cv, clip, t) {
     if (af > 0 && af < 100) flash((v ? .9 : .4) - af / 110); if (af > 60) cap(hot ? '찢었다!' : spin ? '헛스윙~!' : '루킹 삼진!', hiSeg(af, 60, 260), 46, 28, 92); return;
   }
   const q = hiSeg(t, 6000, 8600); near(260, () => { N.r(0, 0, 180, 104, hot ? '#5e0d10' : spin ? '#2b1650' : '#26304f'); for (let i = 0; i < 24; i++) { const r0 = i / 24 * 6.283 + T / 2600; N.line(60, 60, 60 + Math.cos(r0) * 160, 60 + Math.sin(r0) * 160, 1, 9, i % 2 ? hot ? '#7d1a20' : spin ? '#3f2672' : '#344270' : hot ? '#5e0d10' : spin ? '#2b1650' : '#26304f'); } if (hot) for (let i = 0; i < 40; i++) { const h = (T / 12 + i * 13) % 60; N.r(i * 41 % 180, 104 - h, h > 40 ? 2 : 5, h > 40 ? 2 : 5, ['#ffd24a', '#ff8a3d', '#e5383b'][i % 3]); } hiArm(B, body('PN', (T / 300 | 0) % 2 ? 0 : 1), 34, 30 - Math.round(Math.abs(Math.sin(T / 170)) * 3), -46 + Math.sin(T / 110) * 12, { skin }); });
-  if (!hot) { const e = hiSeg(t, 6150, 6350); if (e > 0) hiText(X, '나이스 플레이!', 262, 84, 27 * (1 + (1 - hiEase(e)) * .35), '#ffffff', spin ? '#8a45d6' : '#1c6fa8', 7); }
+  if (!hot) { const e = hiSeg(t, 6150, 6350); if (e > 0) hiText(X, '나이스 플레이!', 264, 84, 27 * (1 + (1 - hiEase(e)) * .35), '#ffffff', spin ? '#8a45d6' : '#1c6fa8', 7); }
   for (let i = 0; i < (hot ? 3 : 0); i++) { const e = hiSeg(t, 6150 + i * 260, 6350 + i * 260); if (e > 0) hiText(X, 'K', 212 + i * 52, 82, 62 * (1 + (1 - hiEase(e)) * 1.6), '#ffffff', '#e5383b', 8); }
-  { const e = hiSeg(t, 6900, 7120); if (e > 0) hiText(X, clip.mvp ? '이번주 MVP' : v === 3 ? '독침 수거!' : '삼 진 !', 264, 150, 28 * (1 + (1 - hiEase(e)) * 1.2)); } cap(tag, hiSeg(t, 7100, 7320), 188, 21); if (t > 8350) flash((t - 8350) / 250);
+  { const e = hiSeg(t, 6900, 7120); if (e > 0) hiText(X, clip.mvp ? '이번주 MVP' : v === 3 ? '독침 수거!' : '삼 진 !', 264, 138, 28 * (1 + (1 - hiEase(e)) * 1.2)); } cap(tag, hiSeg(t, 7100, 7320), 176, Math.min(21, 200 / tag.length), 264); if (t > 8350) flash((t - 8350) / 250);
 }
 /* 어떤 경기를 보일지: 리그 경기의 MVP가 정해진 때(경기가 끝나고 24시간 뒤)부터 24시간 동안 MVP들로 보인다 */
 /* MVP 테스트: 임원진이 MVP를 임시로 정해 자기 폰 홈에서만 본다. 서버에 저장하지 않아 기록과 포인트가 바뀌지 않고, 앱을 껐다 켜면 사라진다 */
@@ -1659,7 +1659,7 @@ function hiPlay(cv, clips) {
   cancelAnimationFrame(hiT); if (!cv || !clips.length) return; if (matchMedia('(prefers-reduced-motion:reduce)').matches) return drawHi(cv, clips[0], 7600); const t0 = performance.now(); let last = -1;
   const go = now => { if (!cv.isConnected) return; const t = Math.max(0, now - t0), f = t / 50 | 0; if (f !== last && !document.hidden) { last = f; drawHi(cv, clips[Math.floor(t / HILEN) % clips.length], t % HILEN); } hiT = requestAnimationFrame(go); }; hiT = requestAnimationFrame(go);
 }
-const hiHead = ({ g, mvp, test }) => { if (test) return `<div class="hlt"><b>MVP 테스트</b><span>${mvT.p.map(P).filter(Boolean).map(p => esc(p.name)).join(', ')}</span></div>`; const w = +g.rs - +g.ra; return `<div class="hlt"><b>${mvp ? 'MVP 하이라이트' : '경기 하이라이트'}</b><span>${md(g.date)} ${esc(vsName(g))}${g.rs !== '' ? ` ${g.rs}:${g.ra} ${w > 0 ? '승' : w < 0 ? '패' : '무'}` : ''}${mvp ? '' : ', MVP 투표 중'}</span></div>`; };
+const hiHead = ({ g, mvp, test }) => { if (test) return `<div class="hlt"><b>MVP 테스트</b><span>${mvT.p.map(P).filter(Boolean).map(p => esc(callOf(p))).join(', ')}</span></div>`; const w = +g.rs - +g.ra; return `<div class="hlt"><b>${mvp ? 'MVP 하이라이트' : '경기 하이라이트'}</b><span>${md(g.date)} ${esc(vsName(g))}${g.rs !== '' ? ` ${g.rs}:${g.ra} ${w > 0 ? '승' : w < 0 ? '패' : '무'}` : ''}${mvp ? '' : ', MVP 투표 중'}</span></div>`; };
 /* 하이라이트 지정하기: 내가 주인공일 때 나올 장면. 여러 개면 그 안에서 랜덤, 안 고르면 전체에서 랜덤 */
 function hiPickView(first) {
   const me = P(S.me.id); if (!me) return; if (first) { cur.hs = hiSel(me.id); cur.hl = cur.hs[0] || (me.pos === 'P' ? 'p0' : 'b0'); } const l = cur.hs, k = cur.hl[0], v = +cur.hl[1], chip = (q, n, on) => `<button type="button" data-a="hisel" data-v="${q}" aria-pressed="${on}">${n}</button>`;
