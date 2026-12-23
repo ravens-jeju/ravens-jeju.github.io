@@ -393,7 +393,12 @@ dialog header :is(b,h2,h3){font-size:calc(16.5px*var(--fc))!important;line-heigh
 #view .seg.w:not(.sg4) button{font-size:min(calc(15.5px*var(--fs)),4.1vw);padding-inline:2px;letter-spacing:-.04em}
 #dlg [data-a=feeno]{white-space:normal}
 body:has(#tryb,#tour) :is(dialog,dialog::backdrop,.ent9 *){animation:none!important}
-@media(max-width:340px){#view .seg button{font-size:4vw;padding-inline:2px}}</style>
+@media(max-width:340px){#view .seg button{font-size:4vw;padding-inline:2px}}
+.todo .man9{padding:0 0 12px;margin-bottom:4px;border-bottom:2px dotted #cfbf9f}
+#hud #setbtn{color:var(--ink)}.stx{display:grid;place-items:center;height:28px;padding:0 7px;background:var(--gold);box-shadow:inset 0 -3px 0 var(--gold2);font-size:calc(14px*var(--fc));font-weight:700;white-space:nowrap}
+@media(max-width:374px){.stx{padding:0 5px;font-size:12.5px}}
+#hud #setbtn{padding:0;min-width:0}#hud #setbtn .dot{top:0;right:-7px;min-width:17px;font-size:11.5px;line-height:17px}
+@media(max-width:374px){#hud h1{font-size:15px}}</style>
 <style id="thmd" media="not all">
 :root{--f:"Pretendard Variable",Pretendard,"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--bg:#f3f4f6;--ink:#17181c;--purple:#5a35c8;--soft:#f0edfb;--panel:#fff;--line:#e9eaee;--edge:#d5d7de;--orange:#f08a24;--green:#1c7a45;--red:#c9333a;--mute:#5f636e;--fill:#f1f2f5;--sh:0 1px 2px #17181c0a,0 4px 16px #17181c0a}
 body{letter-spacing:-.012em}
@@ -473,6 +478,10 @@ dialog[open]{animation:dlg9 .3s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{
 #dlg [data-a=feeno]{white-space:normal}
 body:has(#tryb,#tour) :is(dialog,dialog::backdrop,.ent9 *){animation:none!important}
 @media(max-width:340px){#view .seg button{font-size:4vw;padding-inline:2px}}
+.stx{display:grid;place-items:center;height:32px;padding:0 8px;background:var(--fill);border-radius:8px;color:var(--ink);font-size:calc(14px*var(--fc));font-weight:600;white-space:nowrap}
+@media(max-width:374px){.stx{padding:0 5px;font-size:12.5px}}
+#hud #setbtn{padding:0;min-width:0}#hud #setbtn .dot{top:0;right:-7px;min-width:17px;font-size:11.5px;line-height:17px}
+@media(max-width:374px){#hud h1{font-size:15px}}
 .spr,.av,.scene canvas{image-rendering:auto!important}.mav{width:72px;height:72px;border-radius:50%;flex:none}.one{display:grid}.exb9{background:#f1f2f5!important;box-shadow:none!important;border-radius:16px;padding:8px}.exp9{background:#a9d796!important;border-radius:12px}</style>
 
 <script>
@@ -639,11 +648,11 @@ const TYC = { ...{ k: '#1a1024', w: '#ffffff', r: '#e5383b', d: '#8f1418', y: '#
   league: ['................','...kkkkkkkkkk...','.kkkyyyyyyyykkk.','.kykywyyyyyokyk.','.kykywyyyyyokyk.','.kykywyyyyyokyk.','..kkkywyyyokkk..','....kyyyyook....','.....kyyook.....','......kyok......','......kyok......','.....kyyook.....','...kkkkkkkkkk...','...kttttttttk...','...kkkkkkkkkk...','................'],
   vault: ['................','.....kkkkkk.....','....ktttttTk....','.....kkkkkk.....','....kttttTTk....','...kttttttTTk...','..ktttyyyttTTk..','..kttyyoyytTTk..','.kttttyoottttTk.','.kttttyyyttttTk.','.ktttttoyyttTTk.','.kttyyoyyttTTTk.','.ktttyyyttttTTk.','..kttttttttTTk..','...kkkkkkkkkk...','................'] };
 const tyI = k => { let r = ''; TYI[k].forEach((l, y) => [...l].forEach((c, x) => { c = c === 'н' ? 'n' : c; if (c !== '.') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${TYC[c]}"/>`; })); return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; };
-let tyN = 0, tySay = '', tyLast = '', tyKey = '', tyBars = {}, tyPos = {}, tyCoin = ''; const tyHop = {}, tyTag = {};
+let tyDo = 0, tyN = 0, tySay = '', tyLast = '', tyKey = '', tyBars = {}, tyPos = {}, tyCoin = ''; const tyHop = {}, tyTag = {};
 /* 매니저의 얼굴을 누르면 다음 말을 한다 */
 const tyWho = () => { const me = P(S.me.id); return `${esc(me ? me.role || me.name : '선수')}님, `; };
-const tyText = g => { if (tySay && g && vote(g.id, S.me.id) === '참석') return tySay; const l = thLines(g); return (tyN % l.length ? '' : tyWho()) + l[tyN % l.length]; };
-const tyMan = g => { const f = e => dot({ look: `0100000${e}00`, no: '', hand: '' }, 'HP').url; return `<section class="px man9"><button type="button" class="fc9" aria-label="매니저의 다른 말 듣기"><img src="${f(0)}" alt=""><img class="b" src="${f(4)}" alt=""></button><div><em>구단 매니저</em><p aria-live="polite">${tyText(g)}</p></div></section>`; };
+const tyText = g => { if (tySay && g && vote(g.id, S.me.id) === '참석') return tySay; const l = thLines(g); if (tyDo) l.unshift(`할 일이 <b>${tyDo}가지</b> 있습니다. 하나씩 눌러서 끝내 주세요.`); return (tyN % l.length ? '' : tyWho()) + l[tyN % l.length]; };
+const tyMan = (g, n) => { tyDo = n; const f = e => dot({ look: `0100000${e}00`, no: '', hand: '' }, 'HP').url; return `<div class="man9"><button type="button" class="fc9" aria-label="매니저의 다른 말 듣기"><img src="${f(0)}" alt=""><img class="b" src="${f(4)}" alt=""></button><div><em>구단 매니저</em><p aria-live="polite">${tyText(g)}</p></div></div>`; };
 /* 글자가 한 자씩 나온다. 자리는 미리 잡아 두어 화면이 밀리지 않는다 */
 function tyType() {
   const p = $('.man9 p'); if (!p) return; const t = p.textContent; if (t === tyLast) return; tyLast = t; if (calm()) return; let i = 0; const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) l.push(w.currentNode);
@@ -1366,7 +1375,7 @@ function render() {
   const me = P(S.me.id), wait = S.devices.filter(d => d.st === '대기').length;
   $('#mebtn').textContent = '내 프로필';
   $('#shopbtn').innerHTML = '상점'; const cz = $('#coins'); cz.hidden = false; if (!cz.hidden) { cz.innerHTML = coinRow(); }
-  $('#setbtn').innerHTML = `${icon('gear')}${staff() && wait ? `<span class="dot">${wait}</span>` : ''}`;
+  $('#setbtn').innerHTML = `<span class="stx">설정</span>${staff() && wait ? `<span class="dot">${wait}</span>` : ''}`;
   $('#nav').hidden = false;
   $('#nav div').innerHTML = TABS.map(([k, n]) => `<button data-a="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}>${MOD ? icon(k) : tyI(k)}${n}</button>`).join('');
   $('#view').innerHTML = (peek ? '<div class="peek"><b>일반 선수 화면</b><button data-a="peek">임원진 화면으로</button></div>' : '') + VIEW[tab](); openKey = keyNow(); slideSync(); brdKeep(); const al = alerts().length; $('#albtn').innerHTML = `<span>미확인 </span>알림: <b>${al}개</b>`; $('#albtn').className = al ? 'on' : ''; /* 화면을 그리면서 본 것으로 바뀐 라인업까지 센다 */
@@ -1486,10 +1495,10 @@ const VIEW = {
     if (!pushOf().on && store.get('jw-push') !== 'no') mine.push(['알림', '폰 알림 켜기', 'pushgo', '']);
     if (me && !isMaster()) { const x = infoOf(me.id), no = [!x.birth && '생년월일', !x.phone && '휴대번호'].filter(Boolean); if (no.length) mine.push(['프로필', `${no.join('과 ')} 적기`, 'info', me.id]); }
     const quest = (t, l, c = '', cut = 99) => l.length ? `<section class="px ${c}"><h3>${t}${c ? '' : ` <span class="small mute">${l.length}가지</span>`}</h3><ul class="quest">${(cur.qall || l.length <= cut + 1 ? l : l.slice(0, cut)).map(([n, x, a, v, hot, cd, sub]) => `<li><button data-a="${a}" data-v="${v}" class="${hot ? 'hot' : ''}">${cd ? '' : `<span class="num">${n}</span>`}<span>${esc(x)}${sub ? `<br><span class="small mute" style="font-weight:400">${esc(sub)}</span>` : ''}</span>${cd ? `<span class="cdn" data-t="${cd}" role="timer" aria-label="${n}">${cdCells(cd)}</span>` : ''}</button></li>`).join('')}</ul>${l.length > cut + 1 ? `<button class="lk" data-a="qall" aria-expanded="${!!cur.qall}">${cur.qall ? '접기' : `나머지 ${l.length - cut}가지 보기`}</button>` : ''}</section>` : t === '내가 할 일' || staff() ? `<section class="px ${c}"><h3>${t}</h3><p class="qno">지금은 할 일이 없습니다.</p></section>` : '';
-    return `<div class="home">${sponBox()}${MOD ? mdBrief(g) : tyMan(g)}<section class="px hub">
+    return `<div class="home">${sponBox()}${MOD ? mdBrief(g) : ""}<section class="px hub">
       ${hi ? `<div class="scene hi"><canvas id="hicv" width="360" height="207" role="img" aria-label="${hi.mvp ? 'MVP' : '경기'} 하이라이트 애니메이션"></canvas>${hiHead(hi)}${hiRes(hi)}</div>` : ''}<div class="scene" ${hi ? 'hidden' : ''}><canvas id="park" width="360" height="207" role="img" aria-label="${g ? `${isPr(g) && !isMatch(g) ? '연습장' : '구장'}에 나온 참석 선수 ${going(g).length}명` : `구장에 모인 모든 선수 ${playing().length}명`}"></canvas>${scoreBoard(g, dday)}</div>
       ${g ? `<div class="hb">${g.addr || g.memo ? `<div class="row sp" style="flex-wrap:nowrap"><p class="small">${[g.addr && esc(g.addr), g.memo && `<span class="mute">${esc(g.memo)}</span>`].filter(Boolean).join('<br>')}</p>${mapBtn(g).replace('지도 보기', '지도')}${hg && !mvT ? hg : ''}</div>${hg && mvT ? `<div class="row" style="justify-content:flex-end">${hg}</div>` : ''}` : hg ? `<div class="row" style="justify-content:flex-end">${hg}</div>` : ''}${!hasPoll(g) ? '<p class="small mute">참석 투표를 받지 않는 일정입니다.</p>' : (me && me.st === '활동' && (S.team.appVote === 'on' || staff() || canArrive(g)) ? voteBtns(g) : '') + tally(g)}${feeBox(g)}${nextMatch(g)}</div>` : `<div class="hb"><p class="nxm none">다가오는 일정이 없습니다.</p><div class="row" style="flex-wrap:wrap">${staff() ? '<button class="btn" data-a="game">경기 추가</button><button class="btn b2" data-a="game" data-k="연습">연습 추가</button>' : ''}${hg}</div></div>`}</section>
-      <div class="stack-v">${quest('내가 할 일', mine, 'todo')}${boardCard()}${quest('임원진이 할 일', shopRep().length ? [...q, [shopRep().length, '상점에서 들어온 신고와 제작 신청 보기', 'shopadm', '']] : q, '', 5)}</div></div>`;
+      <div class="stack-v">${quest('내가 할 일', mine, 'todo').replace('</h3>', x => x + (TY ? tyMan(g, mine.length) : ''))}${boardCard()}${quest('임원진이 할 일', shopRep().length ? [...q, [shopRep().length, '상점에서 들어온 신고와 제작 신청 보기', 'shopadm', '']] : q, '', 5)}</div></div>`;
   },
   sched() {
     const v = cur.sched, seg = `<div class="seg w sg4">${[['cal','전체일정'],['next','다음 일정'],['game','경기 일정'],['prac','연습 및 행사 일정']].map(([k, n]) => `<button data-a="sc" data-v="${k}" aria-pressed="${v === k}">${n}</button>`).join('')}</div>`;
