@@ -2458,13 +2458,13 @@ function schedRead(text, year, ours) {
     const g = { date: day, time: t ? pad(t[1]) + ':' + pad(t[2]) : '', opp, place: p9 || place }; if (toDate(day).getDate() !== +day.slice(8) || out.some(x => x.date === g.date && x.time === g.time && x.opp === g.opp)) return; out.push(g);
   }); return out.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
-const lib9 = (k, src, msg) => window[k] ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(msg)); document.head.append(s); });
+const lib9 = (k, src, sri, msg) => window[k] ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.integrity = sri; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error(msg)); document.head.append(s); });
 async function schedText(f, say) {
   if (/^image\//.test(f.type)) {
-    say('글자 인식기를 준비합니다. 처음에는 1분쯤 걸립니다.'); await lib9('Tesseract', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', '글자 인식기를 받지 못했습니다. 글로 붙여 넣어 주세요.'); const w = await Tesseract.createWorker(['kor', 'eng']); await w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+    say('글자 인식기를 준비합니다. 처음에는 1분쯤 걸립니다.'); await lib9('Tesseract', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F', '글자 인식기를 받지 못했습니다. 글로 붙여 넣어 주세요.'); const w = await Tesseract.createWorker(['kor', 'eng']); await w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
     const m = await createImageBitmap(f), z = Math.min(3, Math.max(1, 1800 / m.width)), c = document.createElement('canvas'); c.width = m.width * z; c.height = m.height * z; const x = c.getContext('2d'); x.filter = 'grayscale(1) contrast(1.25)'; x.drawImage(m, 0, 0, c.width, c.height); say('사진을 읽고 있습니다.'); const t = (await w.recognize(c)).data.text; await w.terminate(); return t;
   }
-  if (/\.xlsx?$/i.test(f.name)) { say('엑셀을 읽고 있습니다.'); await lib9('XLSX', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', '엑셀을 읽는 도구를 받지 못했습니다. 표를 복사해 붙여 넣어 주세요.'); const b = XLSX.read(await f.arrayBuffer(), { cellDates: false }); return b.SheetNames.map(n => XLSX.utils.sheet_to_json(b.Sheets[n], { header: 1, raw: false, defval: '', dateNF: 'yyyy-mm-dd' }).map(r => r.join('\t')).join('\n')).join('\n'); }
+  if (/\.xlsx?$/i.test(f.name)) { say('엑셀을 읽고 있습니다.'); await lib9('XLSX', 'https://cdn.jsdelivr.net/npm/@e965/xlsx@0.20.3/dist/xlsx.full.min.js', 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT', '엑셀을 읽는 도구를 받지 못했습니다. 표를 복사해 붙여 넣어 주세요.'); const b = XLSX.read(await f.arrayBuffer(), { cellDates: false }); return b.SheetNames.map(n => XLSX.utils.sheet_to_json(b.Sheets[n], { header: 1, raw: false, defval: '', dateNF: 'yyyy-mm-dd' }).map(r => r.join('\t')).join('\n')).join('\n'); }
   if (/pdf$/i.test(f.type) || /\.(pdf|hwpx?)$/i.test(f.name)) throw new Error('PDF와 한글 파일은 읽지 못합니다. 화면을 캡처한 사진을 올리거나 표를 복사해 붙여 넣어 주세요.');
   const b = await f.arrayBuffer(); try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('euc-kr').decode(b); }
 }
