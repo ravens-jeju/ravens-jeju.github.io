@@ -72,7 +72,7 @@ nav button{letter-spacing:-.04em}
 #hud .coins{width:100%;min-height:0;display:flex;justify-content:center;align-items:center;gap:6px;padding:0 12px 8px}#hud .coins[hidden]{display:none}.coins span{display:flex;align-items:center;gap:5px;background:#0d0a14;border:1.5px solid #6d5f86;border-radius:7px;padding:3px 9px 3px 5px;color:#fff;font-size:calc(13px*var(--fc));line-height:1.3;white-space:nowrap}.coins svg{width:18px;height:18px;flex:none}.coins b{font-weight:600}.coins i{font-style:normal;font-weight:800;color:#ffd257;font-variant-numeric:tabular-nums}.coins.in{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:350px){#hud .coins{gap:4px;padding-inline:6px}#hud .coins span{padding:3px 6px 3px 4px;font-size:12px;gap:3px}#hud .coins svg{width:15px;height:15px}}
 #hud .wrap{gap:6px}@media(max-width:350px){#hud #shopbtn,#hud #mebtn{font-size:12.5px;padding:0 6px;min-width:0}#hud .wrap{gap:5px}#hud #setbtn{min-width:36px}#hud img.em{width:30px;height:30px}#hud #albtn{font-size:11.5px}}
-</style>
+.vt9{order:-1;background:var(--panel);color:var(--ink)}.vq9{font-weight:800;font-size:calc(17px*var(--fs))}.off9{margin:0;padding:8px 14px;background:#ffe9c7;color:#4a2b00;font-size:calc(14px*var(--fs));font-weight:700;text-align:center}.off9[hidden]{display:none}</style>
 </head>
 <body>
 <style>
@@ -98,7 +98,7 @@ textarea{min-height:130px!important;resize:vertical}.two{display:grid;grid-templ
 .lst{margin:0}.lst .tag{margin-right:4px}.lbar{position:sticky;z-index:5;bottom:calc(84px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.6fr;gap:8px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px #0003}@media(max-width:899px){body:has(.lbar) #toast{inset:auto auto calc(160px + env(safe-area-inset-bottom)) 50%}}@media(min-width:900px){body:has(.lbar) #toast{inset:auto auto 96px 50%}.lbar{bottom:14px;width:min(420px,100%);justify-self:center}}body.trying .lbar{bottom:calc(var(--trb,200px) + 8px)}
 </style>
 <div id="demo" hidden><div class="wrap"><span class="dsg" role="group" aria-label="체험판에서 볼 자료"><button data-a="exsw" data-v="">실기록 기준</button><button data-a="exsw" data-v="1">데모버전 기준</button></span><button data-a="try" class="tb">기능별 체험</button><i></i><button data-a="as">선수 눈(일반)</button><button data-a="gate">입장 화면</button><button data-a="reset">처음 상태로</button></div></div>
-<header id="hud"><div class="wrap"><img class="em" id="emblem" alt="팀 문양"><div class="tt"><h1 id="team">구단 운영실</h1><button data-a="alerts" id="albtn"></button></div><div class="coins" id="coins" hidden></div><button data-a="me" aria-label="내 기록과 캐릭터 꾸미기" id="mebtn"></button><button data-a="shop" id="shopbtn"></button><button data-a="settings" aria-label="구단 설정" id="setbtn"></button></div></header>
+<header id="hud"><div class="wrap"><img class="em" id="emblem" alt="팀 문양"><div class="tt"><h1 id="team">구단 운영실</h1><button data-a="alerts" id="albtn"></button></div><div class="coins" id="coins" hidden></div><button data-a="me" aria-label="내 기록과 캐릭터 꾸미기" id="mebtn"></button><button data-a="shop" id="shopbtn"></button><button data-a="settings" aria-label="구단 설정" id="setbtn"></button></div><p class="off9" id="off9" role="status" hidden></p></header>
 <div class="ptrb" aria-hidden="true"><div id="ptr"></div></div><main class="wrap" id="view"><p class="on-dark">구장 문을 여는 중입니다.</p></main>
 <nav id="nav" hidden><div></div></nav>
 <dialog id="dlg"></dialog><div id="toast" role="status" popover="manual"></div>
@@ -1327,6 +1327,7 @@ function autoLineup(list, mode = 'd') {
 /* ---------- 카톡용 글 ---------- */
 const head = g => `${md(g.date)}(${wd(g.date)}) ${hours(g)} ${title(g)}`;
 const here = () => DEMO ? '' : '\n참석 여부는 여기서 눌러주세요\n' + location.href.split('#')[0];
+const nagWho = g => playing().filter(p => !vote(g.id, p.id)), nagText = g => `[${S.team.name}] 참석 투표 부탁드립니다\n${head(g)}${nagWho(g).length ? '\n아직 답하지 않은 분: ' + nagWho(g).map(p => p.name).join(', ') : ''}${(l => l.length ? '\n미정이신 분: ' + l.map(p => p.name).join(', ') : '')(playing().filter(p => vote(g.id, p.id) === '미정'))}${hasDue(g) && !isDue(g) ? `\n투표 마감: ${dueText(g)}` : ''}${here()}`, nagBtn = g => staff() && S.team.appVote === 'on' && hasPoll(g) && !g.off && g.rs === '' && +startOf(g) > Date.now() && nagWho(g).length ? `<div class="row"><button type="button" class="btn b2" data-a="nag" data-v="${g.id}">답 안 한 ${nagWho(g).length}명에게 ${SHARE ? '알림 글 보내기' : '보낼 글 복사'}</button></div>` : '';
 const noticeText = g => { const c = count(g); return `[${S.team.name}] ${head(g)}${g.ha ? ` (${g.ha})` : ''}\n${g.meet ? `${clock(g.meet)}까지 모임\n` : ''}장소: ${where(g)}${g.uni && isMatch(g) ? `\n유니폼: ${g.uni}` : ''}${g.memo ? '\n' + g.memo : ''}${hasPoll(g) ? `\n참석 ${c.참석}명, 불참 ${c.불참}명, 아직 답하지 않은 분 ${c.미응답 + c.미정}명${hasDue(g) && !isDue(g) ? `\n투표 마감: ${dueText(g)}` : ''}${here()}` : ''}`; };
 function lineupText(g, L) {
   const at = {}; Object.entries(L.pos).forEach(([k, p]) => at[p] = k);
@@ -1375,7 +1376,7 @@ function matchNames(text) {
 }
 
 /* ---------- 화면 ---------- */
-const TABS = [['home','홈'],['sched','일정'],['board','라인업'],['squad','선수·기록'],['league','리그&amp;순위'],['vault','회비 및<br>팀자산']];
+const TABS = [['home','홈'],['sched','일정'],['board','라인업'],['squad','선수·기록'],['league','리그&amp;순위'],['vault','회비·자산']];
 let simTimer = null, parkTimer = null, drag = null, fd = null;
 function render() {
   if (drag || fd?.on) return; /* 끄는 중에는 화면을 갈아 끼우지 않는다 */
@@ -1478,13 +1479,14 @@ const VIEW = {
     let q = [];
     if (staff()) {
       const wait = S.devices.filter(d => d.st === '대기').length; if (wait) q.push([wait, '입장 신청 승인하기', 'settings', '']);
-      if (g) { const c = count(g); if (hasPoll(g) && c.미응답 + c.미정) q.push([c.미응답 + c.미정, '아직 참석을 정하지 않은 선수에게 알리기', 'notice', g.id]); const ng = upcoming().find(x => !isPr(x) && !isEv(x)), L = ng && S.lineups[ng.id]; if (ng && (!L || Object.keys(L.pos).length < 9)) q.push([9 - Object.keys(L?.pos || {}).length, '비어 있는 수비 위치 채우기', 'tab', 'board']); else if (ng && ['draft', 'edit'].includes(lineState(ng))) q.push([dleft(ng), lineState(ng) === 'edit' ? '고친 라인업 수정완료 누르기' : '짜 둔 라인업 작성완료 누르기', 'toboard', ng.id]); }
+      if (g) { const c = count(g); if (hasPoll(g) && c.미응답 + c.미정) q.push([c.미응답 + c.미정, '아직 참석을 정하지 않은 선수에게 알리기', S.team.appVote === 'on' ? 'nag' : 'notice', g.id]); const ng = upcoming().find(x => !isPr(x) && !isEv(x)), L = ng && S.lineups[ng.id]; if (ng && (!L || Object.keys(L.pos).length < 9)) q.push([9 - Object.keys(L?.pos || {}).length, '비어 있는 수비 위치 채우기', 'tab', 'board']); else if (ng && ['draft', 'edit'].includes(lineState(ng))) q.push([dleft(ng), lineState(ng) === 'edit' ? '고친 라인업 수정완료 누르기' : '짜 둔 라인업 작성완료 누르기', 'toboard', ng.id]); }
       const noRes = past().filter(x => x.rs === '' && !isPr(x) && !isEv(x)).length; if (noRes) q.push([noRes, '경기 결과 입력하기 (취소됐으면 취소로 표시)', 'old', '']);
       const d7 = new Date(); d7.setDate(d7.getDate() - 7); past().filter(x => !isEv(x) && !isGn(x) && x.date >= ymd(d7) && (x.date < today() || x.rs !== '')).forEach(x => { const l = noShow(x).length; if (l) q.push([l, `${md(x.date)} ${vsName(x)}, 출석을 누르지 않은 선수 확인하기`, 'who', x.id]); });
       const cw = upcoming().reduce((n, x) => n + waits(x).length, 0); if (cw) q.unshift([cw, '마감 뒤 바뀐 참석 확인하기 (감독 확인 필요)', 'chkview', '']);
       const lw = S.loans.filter(o => ['확인중', '반납확인중'].includes(loanSt(o))).length; if (lw) q.push([lw, '장비 대여와 반납 확인하기', 'togear', '']);
       const sg = upcoming().filter(x => /^!/.test(x.sv || '')); if (sg.length) q.push(['확인', `협회 일정에서 빠지거나 취소된 경기: ${md(sg[0].date)} ${vsName(sg[0])}${sg.length > 1 ? ` 외 ${sg.length - 1}개` : ''}`, 'game', sg[0].id]);
       const sl = siteLeft().length; if (S.site?.err) q.push(['!', '협회 기록을 가져오지 못했습니다. 확인하기', 'site', '']); else if (sl) q.push([sl, '협회 기록과 선수 연결하기', 'site', '']);
+      if (S.errs?.length) q.push([S.errs.length, '팀원 폰에서 난 앱 오류 보기', 'errs', '']);
       const gw = ghostTodo().length; if (gw) q.push([gw, '비활동회원에게 연락하기', 'ghost', '']);
       const fw = feeWait().length; if (fw) q.push([fw, '연습비 입금 확인하기', 'tofee', '']);
       const oq = orders('신청').length; if (oq) q.push([oq, '유니폼 신청 확인하고 주문하기', 'touni', '']);
@@ -1503,9 +1505,10 @@ const VIEW = {
     if (!pushOf().on && store.get('jw-push') !== 'no') mine.push(['알림', '폰 알림 켜기', 'pushgo', '']);
     if (me && !isMaster()) { const x = infoOf(me.id), no = [!x.birth && '생년월일', !x.phone && '휴대번호'].filter(Boolean); if (no.length) mine.push(['프로필', `${no.join('과 ')} 적기`, 'info', me.id]); }
     const quest = (t, l, c = '', cut = 99) => l.length ? `<section class="px ${c}"><h3>${t}${c ? '' : ` <span class="small mute">${l.length}가지</span>`}</h3><ul class="quest">${(cur.qall || l.length <= cut + 1 ? l : l.slice(0, cut)).map(([n, x, a, v, hot, cd, sub]) => `<li><button data-a="${a}" data-v="${v}" class="${hot ? 'hot' : ''}">${cd ? '' : `<span class="num">${n}</span>`}<span>${esc(x)}${sub ? `<br><span class="small mute" style="font-weight:400">${esc(sub)}</span>` : ''}</span>${cd ? `<span class="cdn" data-t="${cd}" role="timer" aria-label="${n}">${cdCells(cd)}</span>` : ''}</button></li>`).join('')}</ul>${l.length > cut + 1 ? `<button class="lk" data-a="qall" aria-expanded="${!!cur.qall}">${cur.qall ? '접기' : `나머지 ${l.length - cut}가지 보기`}</button>` : ''}</section>` : t === '내가 할 일' || staff() ? `<section class="px ${c}"><h3>${t}</h3><p class="qno">지금은 할 일이 없습니다.</p></section>` : '';
-    return `<div class="home">${sponBox()}${MOD ? mdBrief(g) : ""}<section class="px hub">
-      ${hi ? `<div class="scene hi"><canvas id="hicv" width="360" height="207" role="img" aria-label="${hi.mvp ? 'MVP' : '경기'} 하이라이트 애니메이션"></canvas>${hiHead(hi)}${hiRes(hi)}</div>` : ''}<div class="scene" ${hi ? 'hidden' : ''}><canvas id="park" width="360" height="207" role="img" aria-label="${g ? `${isPr(g) && !isMatch(g) ? '연습장' : '구장'}에 나온 참석 선수 ${going(g).length}명` : `구장에 모인 모든 선수 ${playing().length}명`}"></canvas>${scoreBoard(g, dday)}</div>
-      ${g ? `<div class="hb">${g.addr || g.memo ? `<div class="row sp" style="flex-wrap:nowrap"><p class="small">${[g.addr && esc(g.addr), g.memo && `<span class="mute">${esc(g.memo)}</span>`].filter(Boolean).join('<br>')}</p>${mapBtn(g).replace('지도 보기', '지도')}${hg && !mvT ? hg : ''}</div>${hg && mvT ? `<div class="row" style="justify-content:flex-end">${hg}</div>` : ''}` : hg ? `<div class="row" style="justify-content:flex-end">${hg}</div>` : ''}${!hasPoll(g) ? '<p class="small mute">참석 투표를 받지 않는 일정입니다.</p>' : (me && me.st === '활동' && (S.team.appVote === 'on' || staff() || canArrive(g)) ? voteBtns(g) : '') + tally(g)}${feeBox(g)}${nextMatch(g)}</div>` : `<div class="hb"><p class="nxm none">다가오는 일정이 없습니다.</p><div class="row" style="flex-wrap:wrap">${staff() ? '<button class="btn" data-a="game">경기 추가</button><button class="btn b2" data-a="game" data-k="연습">연습 추가</button>' : ''}${hg}</div></div>`}</section>
+    const vb = !!g && hasPoll(g) && !!me && me.st === '활동' && (S.team.appVote === 'on' || staff() || canArrive(g)), up9 = vb && !isMaster() && (S.team.appVote === 'on' && !vote(g.id, me.id) || canArrive(g) && !arrOf(g.id, me.id)), vt9 = up9 ? `<div class="hb vt9">${vote(g.id, me.id) ? '' : `<p class="vq9">${hi ? `${md(g.date)}(${wd(g.date)}) ${esc(nameOf(g))}, ` : ''}참석하시나요?</p>`}${voteBtns(g)}</div>` : '';
+    return `<div class="home">${sponBox()}${MOD ? mdBrief(g) : ""}<section class="px hub">${hi ? vt9 : ''}
+      ${hi ? `<div class="scene hi"><canvas id="hicv" width="360" height="207" role="img" aria-label="${hi.mvp ? 'MVP' : '경기'} 하이라이트 애니메이션"></canvas>${hiHead(hi)}${hiRes(hi)}</div>` : ''}<div class="scene" ${hi ? 'hidden' : ''}><canvas id="park" width="360" height="207" role="img" aria-label="${g ? `${isPr(g) && !isMatch(g) ? '연습장' : '구장'}에 나온 참석 선수 ${going(g).length}명` : `구장에 모인 모든 선수 ${playing().length}명`}"></canvas>${scoreBoard(g, dday)}${hi ? '' : vt9}</div>
+      ${g ? `<div class="hb">${g.addr || g.memo ? `<div class="row sp" style="flex-wrap:nowrap"><p class="small">${[g.addr && esc(g.addr), g.memo && `<span class="mute">${esc(g.memo)}</span>`].filter(Boolean).join('<br>')}</p>${mapBtn(g).replace('지도 보기', '지도')}${hg && !mvT ? hg : ''}</div>${hg && mvT ? `<div class="row" style="justify-content:flex-end">${hg}</div>` : ''}` : hg ? `<div class="row" style="justify-content:flex-end">${hg}</div>` : ''}${!hasPoll(g) ? '<p class="small mute">참석 투표를 받지 않는 일정입니다.</p>' : (vb && !up9 ? voteBtns(g) : '') + tally(g)}${feeBox(g)}${nextMatch(g)}</div>` : `<div class="hb"><p class="nxm none">다가오는 일정이 없습니다.</p><div class="row" style="flex-wrap:wrap">${staff() ? '<button class="btn" data-a="game">경기 추가</button><button class="btn b2" data-a="game" data-k="연습">연습 추가</button>' : ''}${hg}</div></div>`}</section>
       <div class="stack-v">${quest('내가 할 일', mine, 'todo').replace('</h3>', x => x + (TY ? tyMan(g, mine.length) : ''))}${boardCard()}${quest('임원진이 할 일', shopRep().length ? [...q, [shopRep().length, '상점에서 들어온 신고와 제작 신청 보기', 'shopadm', '']] : q, '', 5)}</div></div>`;
   },
   sched() {
@@ -1534,7 +1537,7 @@ const VIEW = {
         ${g.off ? '' : !hasPoll(g) ? '<p class="small mute">참석 투표를 받지 않는 일정입니다.</p>' : (up && me && me.st === '활동' && (S.team.appVote === 'on' || ed || canArrive(g)) ? `<h3>내 참석</h3>${voteBtns(g)}` : '') + tally(g) + myRate()}${(x => x && `<div class="nsec">${x}</div>`)(feeBox(g) + mvpLine(g))}
         ${ed ? `<div class="row">${up ? `<button class="btn b2" data-a="notice" data-v="${g.id}">${SHARE ? '공지 보내기' : '공지 복사'}</button>${hasPoll(g) ? `<button class="btn b2" data-a="paste" data-v="${g.id}">밴드 명단 넣기</button>` : ''}` : ''}<button class="btn b2" data-a="game" data-v="${g.id}">${g.off ? '일정 수정' : up || !isMatch(g) ? '일정 수정' : g.rs !== '' ? '결과 수정' : '결과 입력'}</button></div>` : ''}</section>
       ${hasPoll(g) ? `<section class="px stack-v"><div class="row sp"><h3>참석 명단</h3>${ed ? `<button class="btn b2" data-a="who" data-v="${g.id}">${g.date <= today() && !isEv(g) && !isGn(g) ? '출석 체크' : '명단 고치기'}</button>` : ''}</div>${going(g).length ? `<div class="crew">${going(g).map(p => `<button data-a="card" data-v="${p.id}">${face(p)}<b class="${nickOf(p.id) ? 'nk' : ''}" data-nk="${p.id}">${esc(callOf(p))}</b>${wait9(g, p) ? '<span class="tag l">확인 필요</span>' : isLate(g, p) ? '<span class="tag o">지각</span>' : `<span class="small mute">${POS[p.pos]}</span>`}</button>`).join('')}</div>` : '<p class="mute">아직 참석한다고 답한 선수가 없습니다.</p>'}
-        ${[['미정', '미정'], ['불참', '불참'], ['', '답 없음']].map(([s, t]) => { const l = by(s); if (!l.length) return ''; const m = new Map(); l.forEach(p => { const y = whyOf(g.id, p.id); m.set(y, [...(m.get(y) || []), p.name]); }); const body = `${[...m].sort((a, b) => b[1].length - a[1].length).map(([y, n]) => `<p>${y ? `<span class="tag">${esc(y)}</span> ` : ''}${n.map(esc).join(', ')}</p>`).join('')}`; return s ? `<div class="ab"><b>${t} ${l.length}명</b>${body}</div>` : fold('no', `${t} ${l.length}명`, body); }).join('')}</section>` : ''}</div>
+        ${[['미정', '미정'], ['불참', '불참'], ['', '답 없음']].map(([s, t]) => { const l = by(s); if (!l.length) return ''; const m = new Map(); l.forEach(p => { const y = whyOf(g.id, p.id); m.set(y, [...(m.get(y) || []), p.name]); }); const body = `${[...m].sort((a, b) => b[1].length - a[1].length).map(([y, n]) => `<p>${y ? `<span class="tag">${esc(y)}</span> ` : ''}${n.map(esc).join(', ')}</p>`).join('')}`; return s ? `<div class="ab"><b>${t} ${l.length}명</b>${body}</div>` : fold('no', `${t} ${l.length}명`, body); }).join('')}${nagBtn(g)}</section>` : ''}</div>
       <div class="stack-v">${!isMatch(g) ? '' : `<section class="px stack-v"><div class="row sp"><h3>라인업</h3>${ed || order.length ? `<button class="btn b2" data-a="toboard" data-v="${g.id}">${linePast().includes(g) ? '라인업과 경기 기록' : ed ? order.length ? '라인업 고치기' : '라인업 짜기' : '수비 위치 보기'}</button>` : ''}</div>${lineTop(g)}${order.length ? `${orderCells(L, at, false, g)}` : `<p class="mute">${ed || !lineUp(g) ? '아직 짠 라인업이 없습니다.' : '아직 라인업이 나오지 않았습니다.'}</p>`}</section>`}
       ${rest.length ? `<section class="px"><h3>그다음 일정</h3>${rest.map(x => `<button class="left" data-a="nx" data-v="${x.id}"><span>${md(x.date)}(${wd(x.date)})<br><span class="small mute">${esc(x.time)}</span></span><span><b>${esc(nameOf(x))}</b><br><span class="small mute">${isEv(x) ? kindTag(x) : x.kind}${x.ha ? ' ' + x.ha : ''}${x.place ? ', ' + esc(x.place) : ''}</span></span><b class="num" style="color:${isPr(x) ? '#b25a00' : isEv(x) ? '#1d5c8f' : 'var(--purple)'}">${dleft(x)}</b></button>`).join('')}</section>` : ''}</div></div></div>`;
   },
@@ -3109,6 +3112,7 @@ const DO = {
   async ptype(b) { const p = pushOf(), k = b.dataset.v, l = p.off ? p.off.split(',') : [], off = l.includes(k) ? l.filter(x => x !== k) : [...l, k]; b.setAttribute('aria-checked', !off.includes(k)); if (DEMO) { p.off = off.join(','); return store.set('jw-demo', JSON.stringify(S)); } try { const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); S = keepLogo((await call('push.on', { sub: sub.toJSON(), off, url: location.origin + location.pathname })).state); } catch (x) { toast(x.message); pushRedraw(); } },
   async ptest(b) { if (DEMO) { const g = upcoming()[0], n = g ? `${md(g.date)}(${wd(g.date)}) ${g.kind === '리그' || g.kind === '친선' ? vsName(g) : nameOf(g)}` : '한라 타이푼전', tm = g?.time ? ' ' + g.time : '', l = [['참석을 답해 주세요', n + tm + '. 내일 밤 12시에 마감합니다.'], ['다시 알림: 참석을 답해 주세요', n + tm + '. 오늘 밤 12시에 마감합니다.'], ['MVP를 뽑아 주세요', n + '. 내일 12:00까지 두 명을 고릅니다.'], ['일정 취소', n + tm + '. 이유: 비']], x = l[cur.pti = ((cur.pti ?? -1) + 1) % l.length]; fakePush(...x); return tour ? hush() : toast('체험판이라 폰에 오는 모습만 보여드립니다. 누를 때마다 다른 알림이 나옵니다.'); } b.disabled = true; try { await call('push.test', {}); toast('보냈습니다. 몇 초 안에 알림이 옵니다. 앱을 닫고 기다려 보세요.'); } catch (x) { toast(x.message); } b.disabled = false; },
   again(b) { const { name, feeY, feeH, appVote, approve, season } = S.team; act('set.save', { name, feeY, feeH, appVote, approve, season, again: b.dataset.v }, `안 한 사람에게 ${AGAIN[b.dataset.v]}${b.dataset.v === '0' ? '으로 바꿨습니다.' : ' 다시 알립니다.'}`); pushRedraw(); },
+  errs() { errView(); }, errsend() { send(errText()); }, errclr(b) { sure(b, () => { act('err.clear', {}, '오류 기록을 지웠습니다.'); errView(); }); }, nag(b) { send(nagText(gameOf(b.dataset.v))); },
   setgo(b) { Object.keys(accOn).forEach(k => { accOn[k] = false; }); accOn[b.dataset.v] = true; if (['team', 'bank', 'logo', 'master', 'give', 'pw'].includes(b.dataset.v)) accOn.rare = true; settingsView(); $(`.acc[data-k=${b.dataset.v}]`)?.scrollIntoView({ block: 'start' }); },
   old() { DO.tab({ dataset: { v: 'sched' } }); cur.sched = 'game'; cur.old = true; const x = past().find(x => x.rs === '' && !isPr(x) && !isEv(x)); if (x) cur.sy = yOf(x.date); render(); },
   toall() { cur.sched = 'game'; DO.tab({ dataset: { v: 'sched' } }); },
@@ -3127,7 +3131,7 @@ const DO = {
   pick1(b) { b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#' + b.dataset.for).value = b.dataset.v; },
   unipick(b) { const x = gameOf(b.dataset.g), v = x.uni === b.dataset.v ? '' : b.dataset.v; act('game.uni', { id: x.id, v }, v ? `${v} 유니폼으로 정했습니다.` : '유니폼을 미정으로 바꿨습니다.'); }, gameoff(b) { offView(gameOf(b.dataset.v)); }, gameon(b) { act('game.off', { id: b.dataset.v, why: '' }, '취소를 되돌렸습니다.'); $('#dlg').close(); },
   delgame(b) { if (feeSum(b.dataset.v).n || feeSum(b.dataset.v).wait || live().some(m => m.g === b.dataset.v)) return toast('연습비 내역이 있는 연습은 지울 수 없습니다. 입금과 출금을 먼저 지워주세요.'); sure(b, () => { act('game.del', { id: b.dataset.v }, '일정을 지웠습니다.'); $('#dlg').close(); }); },
-  who(b) { const g = gameOf(b.dataset.v), ed = staff(); if (ed && g.date <= today() && !isEv(g) && !isGn(g)) return checkIn(g); dialog(`${md(g.date)} ${nameOf(g)} 명단`, ['참석', ...(count(g).지각 ? ['지각'] : []), '미정','불참',''].map(s => { const l = playing().filter(p => vote(g.id, p.id) === s); return `<div><h3>${s || '답 없음'} ${l.length}명</h3><div class="row" style="margin-top:6px">${l.map(p => ed ? `<button type="button" class="btn b2" data-a="cyc" data-g="${g.id}" data-v="${p.id}">${esc(p.name)}${whyOf(g.id, p.id) ? ` <span class="small mute" style="font-weight:400">${esc(whyOf(g.id, p.id))}</span>` : ''}${wait9(g, p) ? ' <span class="tag l">확인 필요</span>' : ''}</button>` : `<span class="tag">${esc(p.name)}</span>`).join('') || '<span class="mute">없음</span>'}</div></div>`; }).join('') + (ed ? `<p class="small mute">이름을 누르면 참석, 미정, 불참 순서로 바뀝니다.</p><div class="row"><button type="button" class="btn b2" data-a="paste" data-v="${g.id}">밴드 명단 넣기</button></div>` : '')); },
+  who(b) { const g = gameOf(b.dataset.v), ed = staff(); if (ed && g.date <= today() && !isEv(g) && !isGn(g)) return checkIn(g); dialog(`${md(g.date)} ${nameOf(g)} 명단`, ['참석', ...(count(g).지각 ? ['지각'] : []), '미정','불참',''].map(s => { const l = playing().filter(p => vote(g.id, p.id) === s); return `<div><h3>${s || '답 없음'} ${l.length}명</h3><div class="row" style="margin-top:6px">${l.map(p => ed ? `<button type="button" class="btn b2" data-a="cyc" data-g="${g.id}" data-v="${p.id}">${esc(p.name)}${whyOf(g.id, p.id) ? ` <span class="small mute" style="font-weight:400">${esc(whyOf(g.id, p.id))}</span>` : ''}${wait9(g, p) ? ' <span class="tag l">확인 필요</span>' : ''}</button>` : `<span class="tag">${esc(p.name)}</span>`).join('') || '<span class="mute">없음</span>'}</div></div>`; }).join('') + (ed ? `${nagBtn(g)}<p class="small mute">이름을 누르면 참석, 미정, 불참 순서로 바뀝니다.</p><div class="row"><button type="button" class="btn b2" data-a="paste" data-v="${g.id}">밴드 명단 넣기</button></div>` : '')); },
   cyc(b) { const o = ['', '참석', '미정', '불참'], s = o[(o.indexOf(vote(b.dataset.g, b.dataset.v)) + 1) % 4]; act('vote', { g: b.dataset.g, p: b.dataset.v, s }); DO.who({ dataset: { v: b.dataset.g } }); },
   paste(b) { const g = gameOf(b.dataset.v); dialog('밴드 명단 넣기', `<p>밴드에서 참석한 사람 이름을 복사해 붙여 넣으세요. 선수 명단과 이름이 같은 사람을 찾아 표시합니다.</p><label class="f">붙여 넣기<textarea id="f-names" name="names" placeholder="김한라, 고바다, 강오름 ..."></textarea></label>${sel('s', '이 사람들을', { 참석:'참석으로 표시', 불참:'불참으로 표시' }, '참석')}<div id="hit" class="small"></div>${save('명단에 반영')}`,
     v => { const m = matchNames(v.names); if (!m.hit.length) return '선수 명단에 있는 이름을 찾지 못했습니다.'; act('attend.bulk', { g: g.id, ids: m.hit.map(p => p.id), s: v.s }, `${m.hit.length}명을 ${v.s}으로 표시했습니다.`); });
@@ -3237,7 +3241,14 @@ function sure(b, fn) { if (b.dataset.sure) return fn(); b.dataset.sure = 1; cons
 
 /* ---------- 저장: 화면을 먼저 바꾸고 서버에 보낸다. 실패하면 되돌린다. ---------- */
 const put = (l, o) => { const i = l.findIndex(x => x.id === o.id); i < 0 ? l.push(o) : l[i] = o; };
-const APPLY = {
+/* 폰에서 난 오류를 서버에 남긴다. 신호가 끊긴 것과 사람이 취소한 것은 오류가 아니라서 뺀다. 한 번 열 때 세 가지까지만 보낸다 */
+const errHit = new Set(), errSkip = /^Script error|ResizeObserver|Failed to fetch|Load failed|NetworkError|AbortError|NotAllowedError|The operation was aborted/i;
+function errSend(m, w) { m = String(m || '').slice(0, 200); w = String(w || '').replace(/https?:\/\/[^\s)]*\//g, '').slice(0, 120); if (DEMO || !m || errSkip.test(m) || errHit.has(m) || errHit.size > 2 || !store.get('jw-token')) return; errHit.add(m); fetch(API_URL, { method: 'POST', keepalive: true, body: JSON.stringify({ a: 'err', t: store.get('jw-token'), d: { m, w: `${(TABS.find(x => x[0] === tab) || ['', ''])[1]} ${w}`.trim(), ua: device(), ver: document.lastModified } }) }).catch(() => 0); }
+addEventListener('error', e => { if (e.message && (!e.filename || e.filename.startsWith(location.origin))) errSend(e.message, `${(e.filename || '').split('?')[0]}/${e.lineno}:${e.colno}`); });
+addEventListener('unhandledrejection', e => { const r = e.reason; errSend(r?.name && r?.message ? `${r.name}: ${r.message}` : r, String(r?.stack || '').split('\n').find(x => /:\d+:\d+/.test(x)) || ''); });
+const errText = () => `[${S.team.name}] 앱 오류 ${S.errs.length}건\n` + S.errs.map(x => `${x.at} ${x.ua} (${x.n}번)\n${x.m}\n${x.w}, 앱 ${x.ver}`).join('\n\n');
+const errView = () => dialog('앱 오류', S.errs?.length ? `<p>팀원 폰에서 앱이 잘못 움직인 기록입니다. 앱을 고치는 사람에게 그대로 보내면 됩니다.</p><ul class="quest">${S.errs.map(x => `<li><div><b>${esc(x.nm)}</b> <span class="small mute">${esc(x.at.slice(5))}, ${esc(x.ua)}, ${x.n}번</span><br><span class="small" style="overflow-wrap:anywhere">${esc(x.m)}</span><br><span class="small mute" style="overflow-wrap:anywhere">${esc(x.w)}</span></div></li>`).join('')}</ul><div class="row"><button type="button" class="btn" data-a="errsend">${SHARE ? '보내기' : '복사하기'}</button><button type="button" class="btn b2" data-a="errclr">모두 지우기</button></div>` : '<p>오류가 없습니다.</p>');
+const APPLY = { 'err.clear'() { S.errs = []; },
   vote(d) { const k = d.g + '|' + d.p, own = d.p === S.me.id, late = own && isDue(gameOf(d.g)) && !S.arr?.[k]; d.fx = 0; if (!['참석','지각'].includes(d.s)) { const f9 = S.fees?.length || 0; S.fees = (S.fees || []).filter(x => !(x.g === d.g && x.p === d.p && x.st === '확인중')); d.fx = f9 > S.fees.length ? 1 : 0; } if (own && !staff() && d.s === '참석' && S.att[k] !== '참석' && gameOf(d.g).date < today()) d.why = '연습이 끝난 뒤 바꿈'; d.out = own && (late || (d.s === '불참' && S.att[k] !== '불참')) && benchOut(d.g, d.p) ? 1 : 0; S.chk ||= {}; S.prev ||= {}; if (late) { if (S.chk[k] !== '확인필요') S.prev[k] = S.att[k] || ''; S.chk[k] = '확인필요'; } else { delete S.chk[k]; delete S.prev[k]; } d.s ? S.att[k] = d.s : delete S.att[k]; if (!['참석','지각'].includes(d.s) && S.arr) delete S.arr[k]; S.by ||= {}; if (!S.arr?.[k]) { const dt = gameOf(d.g).date; if (staff() && ['참석','지각'].includes(d.s) && (own ? dt < today() : dt <= today())) S.by[k] = P(S.me.id)?.name || ''; else delete S.by[k]; } S.why ||= {}; d.why ? S.why[k] = d.why : delete S.why[k]; },
   'vote.ok'(d) { S.chk[d.g + '|' + d.p] = P(S.me.id)?.name || '임원진'; }, arrive(d) { const k = d.g + '|' + d.p, g = gameOf(d.g), t = nowHM(), m = meetOf(g); (S.arr ||= {})[k] = t; S.by ||= {}; if (d.p === S.me.id) delete S.by[k]; else S.by[k] = P(S.me.id)?.name || ''; S.att[k] = m && mins(t) > mins(m) ? '지각' : '참석'; }, 'attend.bulk'(d) { d.ids.forEach(p => { const k = d.g + '|' + p; if (d.s === '참석' && (S.att[k] === '지각' || S.arr?.[k])) return; S.att[k] = d.s; if (S.arr) delete S.arr[k]; if (S.chk) delete S.chk[k]; if (d.s !== '참석') S.fees = (S.fees || []).filter(x => !(x.g === d.g && x.p === p && x.st === '확인중')); }); },
   look(d) { P(d.p).look = d.look; }, 'rec.put'(d) { d.rows.forEach(x => { const l = S[d.kind], same = l.filter(y => y.season === d.season && y.name === x.name), i = l.indexOf(same.find(y => String(y.no) === String(x.no ?? '')) || (same.length === 1 && S.players.filter(p => p.name === x.name).length < 2 ? same[0] : null)), v = { ...x, season: d.season, no: x.no ?? '' }; delete v.why; i < 0 ? l.push(v) : l[i] = v; }); }, 'player.save'(d) { const o = P(d.id); if (o && (o.name !== d.name || String(o.no) !== String(d.no))) [S.bat, S.pit].forEach(l => l.forEach(b => { if (b.name === o.name && String(b.no) === String(o.no) && !l.some(x => x.season === b.season && x.name === d.name && String(x.no) === String(d.no))) { b.name = d.name; b.no = d.no; } })); if (d.st === '탈퇴') upcoming().forEach(g => { benchOut(g.id, d.id); delete S.att[g.id + '|' + d.id]; }); put(S.players, { ...d, mst: d.st === '탈퇴' ? '' : d.mst || '' }); }, 'game.many'(d) { d.l.forEach(x => APPLY['game.save'](x)); }, 'game.save'(d) { const o = gameOf(d.id); d.n = 0; if (o && d.re && o.date !== d.date) { d.n = Object.keys(S.att).filter(k => k.startsWith(d.id + '|')).length; Object.keys(S.att).forEach(k => { if (k.startsWith(d.id + '|')) { delete S.att[k]; if (S.why) delete S.why[k]; if (S.chk) delete S.chk[k]; } }); } put(S.games, { ...d, by: o ? o.by || '' : staff() ? '' : S.me.id, due: (isPr(d) || isEv(d)) && d.due && d.poll !== 'off' && !(isMatch(d) && d.due === o?.due && o.date !== d.date) ? d.due : isMatch(d) ? o?.due && o.date === d.date && d.kind !== '연습' ? o.due : dueFor(d.date, today()) : '' }); },
@@ -3282,7 +3293,7 @@ async function call(a, d) {
   if (DEMO) return demoCall(a, d);
   let r, late; const go = async () => (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ a, d, t: store.get('jw-token') || '' }) })).json(); if (a === 'load') loadAt = Date.now();
   /* 받기만 하는 요청은 25초, 저장은 60초까지만 기다린다. 아이폰은 앱을 벗어나면 답이 영영 안 오는 일이 있다. 그대로 두면 그 뒤에 누른 저장까지 모두 멈춘다 */
-  try { r = await Promise.race([go(), new Promise((_, no) => { late = setTimeout(no, a === 'load' ? 25000 : 60000, 'late'); })]).finally(() => clearTimeout(late)); } catch (e) { if (e === 'late') throw new Error(a === 'load' ? '서버가 늦게 답하고 있습니다. 잠시 뒤에 다시 눌러주세요.' : '서버의 답이 오지 않았습니다. 저장됐는지 화면에서 확인해 주세요.'); throw new Error('서버에 닿지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
+  try { r = await Promise.race([go(), new Promise((_, no) => { late = setTimeout(no, a === 'load' ? 25000 : 60000, 'late'); })]).finally(() => clearTimeout(late)); } catch (e) { if (e === 'late') throw new Error(a === 'load' ? '서버가 늦게 답하고 있습니다. 잠시 뒤에 다시 눌러주세요.' : '서버의 답이 오지 않았습니다. 저장됐는지 화면에서 확인해 주세요.'); throw Object.assign(new Error('서버에 닿지 못했습니다. 인터넷 연결을 확인해 주세요.'), { net: 1 }); }
   if (!r.ok) throw Object.assign(new Error(r.err), { code: r.code }); return r;
 }
 const bossId = () => S.players.find(p => p.role === '단장').id;
@@ -3447,7 +3458,7 @@ const TRY = {
       ['dialog [data-a=feepay]', '통장으로 보낸 뒤 "입금했어요"를 누릅니다.'],
       see9(has9('dialog p', '내 연습비'), '이제 총무가 확인하면 끝납니다. 불참한 선수에게는 연습비가 나오지 않습니다.')], '바꾼 기록은 로그에 남고, 임원진이 출석 체크에서 확인합니다.'],
     ['장비 빌리기', '대여대장에 적기', () => {}, [
-      nav9('vault', '"회비 및 팀자산"을 누르세요.'),
+      nav9('vault', '"회비·자산"을 누르세요.'),
       ['#view [data-a=vt][data-v=gear]', '"팀장비"를 누르세요.'],
       ['#view [data-a=loan]:not([data-v])', '대여대장의 "빌리기"를 누르세요.'],
       ['dialog [data-a=le]', '빌릴 장비를 고릅니다.'],
@@ -3455,7 +3466,7 @@ const TRY = {
       ['dialog [type=submit]', '"저장"을 누르세요.'],
       see9(() => $(`#view [data-a=loan][data-v=${S.loans.at(-1).id}]`)?.closest('.ln3'), '"확인중"으로 들어갔습니다. 임원진이 확인하면 "대여중"이 됩니다.')], '돌려줄 때는 "반납"을 누르고 둔 곳을 적습니다.'],
     ['유니폼 신청하기', '품목과 사이즈 고르기', () => { S.orders = S.orders.filter(o => o.p !== 'p05'); }, [
-      nav9('vault', '"회비 및 팀자산"을 누르세요.'),
+      nav9('vault', '"회비·자산"을 누르세요.'),
       ['#view [data-a=vt][data-v=uni]', '"유니폼"을 누르세요.'],
       ['#view [data-a=order]', '"신청하기"를 누르세요.'],
       ['dialog [data-a=ork]', '필요한 품목을 누릅니다. 사이즈는 적어 둔 것이 먼저 들어갑니다.'],
@@ -3566,20 +3577,20 @@ const TRY = {
       ['dialog [type=submit]', '"올리기"를 누르세요.'],
       see9(has9('#view .poll', '투표 새 모자 색'), '선수들의 "내가 할 일"에도 나옵니다.')], '마감 날짜를 정하면 그날 밤 12시에 닫힙니다.'],
     ['회비 납부 표시하기', '낸 선수 표시', () => {}, [
-      nav9('vault', '"회비 및 팀자산"을 누르세요.'),
+      nav9('vault', '"회비·자산"을 누르세요.'),
       ['#view [data-a=payer]', '아직 안 낸 선수가 나옵니다. 이름을 누르세요.'],
       [() => [...document.querySelectorAll('dialog [data-a=pay]')].find(e => /안 냄/.test(e.textContent)), '낸 회비를 누르면 "냈음"으로 바뀝니다.', { any: 1 }],
       ['dialog [data-a=close]', '닫고 목록을 봅시다.'],
       see9('#view .px', '안 낸 선수에서 빠지고 잔액이 늘었습니다. 누가 냈는지는 임원진만 봅니다.')], '선수에게는 받은 회비 합계만 보입니다.'],
     ['지출 적기', '골라서 적는 장부', () => {}, [
-      nav9('vault', '"회비 및 팀자산"을 누르세요.'),
+      nav9('vault', '"회비·자산"을 누르세요.'),
       ['#view [data-a=led][data-k=지출]', '"지출 적기"를 누르세요.'],
       ['dialog [data-a=ledi][data-v="음료 구입"]', '자주 쓰는 내용은 눌러서 고릅니다.'],
       ['dialog [data-a=leda][data-v="10000"]', '금액도 눌러서 더합니다.'],
       ['dialog [type=submit]', '"저장"을 누르세요.'],
       see9('#view [data-a=led][data-v]', '장부에 들어가고 잔액이 바뀌었습니다. 적은 사람이 함께 남습니다.')], '수입도 같은 방법으로 적습니다.'],
     ['장부에서 지우고 되돌리기', '2일 동안 되돌릴 수 있음', () => { S.ledger = S.ledger.filter(m => !m.del); S.ledger.push({ id: 'm9999', date: today(), kind: '지출', item: '얼음 구입', amt: 5000, by: '강오름', del: '', delby: '' }); }, [
-      nav9('vault', '"회비 및 팀자산"을 누르세요.'),
+      nav9('vault', '"회비·자산"을 누르세요.'),
       ['#view [data-a=led][data-v=m9999]', '얼음 값을 두 번 적었습니다. 그 줄을 누르세요.'],
       ['dialog [data-a=delled]', '"삭제"를 두 번 누릅니다.', { twice: 1 }],
       ['#view [data-a=ledundo]', '바로 지워지지 않고 2일 동안 남습니다. "되돌리기"를 누르세요.']], '지우고 되돌린 일은 로그에 남습니다.'],
@@ -3595,7 +3606,7 @@ const TRY = {
       [has9('#view [data-a=loanok]', '반납 확인'), '돌려받았으면 "반납 확인"을 누릅니다.'],
       see9(() => $('#view [data-a=loan][data-v=o1004]')?.closest('.ln3'), '빌려 간 사람과 확인한 사람이 모두 적혔습니다.')], '돌려줄 날이 지나면 할 일에 나옵니다.'],
     ['유니폼 주문 처리하기', '신청, 주문, 지급', () => {}, [
-      nav9('vault', '"회비 및 팀자산"을 누르세요.'),
+      nav9('vault', '"회비·자산"을 누르세요.'),
       ['#view [data-a=vt][data-v=uni]', '"유니폼"을 누르세요.'],
       ['#view [data-a=uorder]', '신청이 모이면 목록을 복사해서 업체에 보냅니다.', { any: 1 }],
       ['#view [data-a=onext][data-k=주문중]', '업체에 주문했으면 "주문함"을 두 번 누릅니다.', { twice: 1, any: 1 }],
@@ -3831,6 +3842,7 @@ const HELP = [
     { t: '들어오고 나간 돈 적기', p: ['@vault', '수입 적기', '|지출 적기'], n: '장부는 모두 봅니다. 지운 내역은 2일 안에 되돌릴 수 있습니다.', g: hN('vault', { vt: 'money' }), s: ['#view [data-a=led][data-k=지출]'] },
     { t: '남은 유니폼 나눠 주기', p: ['@vault', '유니폼', '지급하기'], g: hN('vault', { vt: 'uni' }), s: ['#view [data-a=give]', '#view [data-a=spare]'] },
     { h: '알리기' },
+    { t: '답 안 한 사람에게 알리기', p: ['@sched', '경기 일정', '명단', '-답 안 한 사람에게'], n: '이름이 든 글을 카톡방에 보냅니다.', g: hN('sched', { sched: 'game' }), s: ['#view [data-a=who]'], x: '다가오는 경기가 없습니다.' },
     { t: '공지와 투표 올리기', p: ['@home', '공지 쓰기', '|투표 만들기'], n: '올리면 바로 알림이 갑니다.', g: hN('home'), s: ['#view [data-a=newpost]'] },
     { t: '알림이 가는 때', r: [['참석', '마감 전날 저녁 7시부터'], ['일정', '전날 저녁 7시'], ['라인업', '작성완료를 누르면'], ['MVP', '경기가 끝나면'], ['공지', '올리면 바로']], n: '밤 10시가 지나면 다음 날 아침에 갑니다. 일정 변경과 취소는 언제든 갑니다.' },
     { t: '누가 바꿨는지 보기', p: ['설정', '-로그'], n: '로그는 지울 수 없습니다.', g: hS('log'), s: ['dialog .acc[data-k=log] [data-a=log]', 'dialog .acc[data-k=log] summary'] }]],
@@ -3843,6 +3855,7 @@ const HELP = [
     { t: '문제가 된 글 내리기', p: ['상점', '관리', '내리기'], n: '무기명 글은 내린 뒤에만 보낸 사람이 나옵니다.', g: () => DO.shopadm(), s: ['dialog [data-a=sdown]'], x: '지금은 내릴 글이 없습니다.' },
     { t: '단장 넘기기', p: ['설정', '-드물게 쓰는 설정', '-단장 넘기기'], n: ['새 단장이 먼저 앱에 들어와 있어야 합니다.', '팀 Gmail의 비밀번호, 복구 번호, 2단계 인증 폰도 새 단장 것으로 바꾸세요.', '팀 Gmail은 1년에 한 번 로그인하세요. 2년 동안 안 쓰면 구글이 자료를 지울 수 있습니다.'], g: hS('give'), s: ['dialog .acc[data-k=give] summary'], x: '단장만 넘길 수 있습니다.' },
     { t: '구글 시트 지키기', p: ['-구글 시트', '-파일', '-사본 만들기'], n: ['한 달에 한 번 사본을 만들어 두세요.', '시트는 보기만 하고, 고치는 일은 앱에서 하세요.', '시트를 선수에게 공유하지 마세요. 회비와 휴대번호가 보입니다.', '잘못 고쳤으면 "파일 > 버전 기록"에서 되돌립니다.'] },
+    { t: '팀원 폰에서 앱이 이상할 때', p: ['@home', '-임원진이 할 일', '-앱 오류 보기'], n: '오류가 저절로 모입니다. 앱을 고치는 사람에게 그대로 보내세요.', g: hN('home'), s: ['#view [data-a=errs]'], x: '지금은 모인 오류가 없습니다.' },
     { t: '새해가 되면', n: '할 일이 없습니다. 새 시즌으로 저절로 넘어가고, 지난 기록과 장부 잔액은 이어집니다.' }]],
   ['fix', '안 될 때', 0, '', [
     { t: '승인 화면에서 안 넘어가요', n: '임원진에게 승인을 부탁하세요. 임원진은 단장이나 마스터가 승인합니다.' },
@@ -3851,7 +3864,7 @@ const HELP = [
     { t: '비밀번호를 열 번 틀렸어요', n: '10분 뒤에 다시 하세요. 이미 들어온 사람은 괜찮습니다.' },
     { t: '화면이 예전 그대로예요', n: '홈 맨 위에서 아래로 당기세요. 그래도 같으면 앱을 완전히 닫았다가 다시 여세요.' },
     { t: '알림이 안 와요', n: '설정의 폰 알림이 켜져 있는지 보세요. 아이폰은 홈 화면에 만든 아이콘으로 열어야 켤 수 있습니다.' },
-    { t: '저장이 안 돼요', n: '인터넷을 확인하고 다시 누르세요.' },
+    { t: '저장이 안 돼요', n: '맨 위에 "신호가 없어"가 보이면 지난번에 받은 화면입니다. 신호가 잡힌 뒤에 다시 누르세요.' },
     { t: '남이 내 이름으로 들어왔어요', n: '단장에게 바로 알리세요.' },
     { t: '단장이 못 들어가요', n: '마스터가 앱에서 단장의 새 폰을 승인합니다. 마스터도 없으면 팀 구글 계정으로 Apps Script를 열고 "단장복구코드"를 실행한 뒤, 나온 코드를 10분 안에 적습니다.' }]]
 ];
@@ -4055,14 +4068,15 @@ function waitView(name) {
   if (!DEMO) { clearInterval(pollT); pollT = setInterval(() => document.hidden || start(true), 15000); }
 }
 /* 마지막으로 받은 자료를 이 폰에 두었다가 앱을 열 때 먼저 보여 준다. 휴대번호와 불참 사유는 두지 않는다. 나가거나 내보내지면 지운다 */
+let lastAt = 0, offN = 0; const offBar = on => { const e = $('#off9'); if (!e) return; offN = on ? offN + 1 : 0; e.hidden = !on || !lastAt || offN < on; if (!e.hidden) { const t = new Date(lastAt + 324e5).toISOString(); e.textContent = `신호가 없어 ${t.slice(0, 10) === today() ? '오늘' : md(t.slice(0, 10))} ${t.slice(11, 16)}에 받은 화면입니다`; } };
 let lastRaw = ''; const dropLast = () => { lastRaw = ''; store.set('jw-last', null); };
 const keepLast = () => { if (DEMO || peek || !S) return; try { store.set('jw-last', JSON.stringify({ at: Date.now(), s: { ...S, info: (S.info || []).map(x => ({ ...x, phone: '' })), why: {}, prev: {} } })); } catch { /* 못 두면 다음에 여는 것이 느릴 뿐이다 */ } };
-function showLast() { try { const o = JSON.parse(store.get('jw-last')); if (!o || Date.now() - o.at > 6048e5 || Date.now() < o.at) return false; S = o.s; calcOff(); render(); return true; } catch { S = null; dropLast(); return false; } }
+function showLast() { try { const o = JSON.parse(store.get('jw-last')); if (!o || Date.now() - o.at > 6048e5 || Date.now() < o.at) return false; S = o.s; lastAt = o.at; calcOff(); render(); return true; } catch { S = null; dropLast(); return false; } }
 async function start(quiet, say) {
   if (DEMO) { let d = null; try { d = JSON.parse(store.get('jw-demo')); } catch { /* 깨진 체험 자료는 버린다 */ } if (d && d.v === SAMPLEV) S = d; else { store.set('jw-demo', null); undoSet(null); freshDemo(); } if (!S.fld || Object.values(S.fld).some(x => !x.t)) fieldFill(); uniFill(); ledSweep(); S.me = { id: bossId(), role: '단장' }; $('#demo').hidden = false; asName(); render(); return alarm(); }
   if (!store.get('jw-token')) return gate(); const first = !quiet && !S && showLast(); if (first) document.body.classList.add('fr');
-  try { const r = await call('load', {}); if (r.pending) { dropLast(); if (!quiet) waitView(r.name); return; } clearInterval(pollT); if ((quiet || first) && waiting) return; if (say) toast('새로 받았습니다.'); const raw = today() + peek + JSON.stringify(r.state); if (quiet && raw === lastRaw && location.hash.length < 3) return alarm(); lastRaw = raw; S = keepLogo(r.state); calcOff(); keepLast(); try { navigator.storage?.persist?.(); } catch { /* 저장 공간이 모자랄 때 이 앱의 자료를 먼저 지우지 말아 달라고 부탁한다 */ } render(); if (location.hash.length > 2) goTo(decodeURIComponent(location.hash.slice(1))); else alarm(); pushSync(); tutAsk() || pushAsk(); }
-  catch (e) { if (e.code === 'AUTH') { store.set('jw-token', null); return gate(); } if (first) toast(e.message + ' 지금은 지난번에 받은 화면입니다.'); else if (!quiet) gateBox(`<p>${esc(e.message)}</p><button class="btn" data-a="back">다시 열기</button>`); else if (say) toast(e.message); } finally { if (first) document.body.classList.remove('fr'); }
+  try { const r = await call('load', {}); if (r.pending) { dropLast(); if (!quiet) waitView(r.name); return; } clearInterval(pollT); lastAt = Date.now(); offBar(0); if ((quiet || first) && waiting) return; if (say) toast('새로 받았습니다.'); const raw = today() + peek + JSON.stringify(r.state); if (quiet && raw === lastRaw && location.hash.length < 3) return alarm(); lastRaw = raw; S = keepLogo(r.state); calcOff(); keepLast(); try { navigator.storage?.persist?.(); } catch { /* 저장 공간이 모자랄 때 이 앱의 자료를 먼저 지우지 말아 달라고 부탁한다 */ } render(); if (location.hash.length > 2) goTo(decodeURIComponent(location.hash.slice(1))); else alarm(); pushSync(); tutAsk() || pushAsk(); }
+  catch (e) { if (e.code === 'AUTH') { store.set('jw-token', null); return gate(); } if (e.net && S) offBar(quiet ? 2 : 1); if (first) toast(e.message + ' 지금은 지난번에 받은 화면입니다.'); else if (!quiet) gateBox(`<p>${esc(e.message)}</p><button class="btn" data-a="back">다시 열기</button>`); else if (say) toast(e.message); } finally { if (first) document.body.classList.remove('fr'); }
 }
 
 /* ---------- 체험용 예시 자료 (실제 선수가 아니다) ---------- */
@@ -4201,6 +4215,7 @@ document.addEventListener('touchmove', e => {
 document.addEventListener('touchend', pullEnd); document.addEventListener('touchcancel', () => { const p = pull; pull = null; if (p?.y) ptrBack(); });
 window.claude?.hot?.snapshot?.(() => ({ tab, cur }));
 const go = d => { if (d?.tab) { tab = d.tab; Object.assign(cur, d.cur); } start(); };
+if (!DEMO && 'serviceWorker' in navigator) setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => 0), 2500); /* 신호가 없을 때 열 화면을 보관한다 */
 window.claude?.hot?.ready ? window.claude.hot.ready(go) : go(window.claude?.hot?.data);
 }
 </script>
