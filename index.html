@@ -1752,7 +1752,7 @@ function render() {
   $('#setbtn').innerHTML = `<span class="stx">설정</span>${staff() && wait ? `<span class="dot">${wait}</span>` : ''}`;
   $('#nav').hidden = false;
   $('#nav div').innerHTML = TABS.map(([k, n]) => `<button data-a="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}>${MOD ? icon(k) : NOE ? noI(k) : tyI(k)}${n}</button>`).join('');
-  $('#view').innerHTML = (peek ? '<div class="peek"><b>일반 선수 화면</b><button data-a="peek">임원진 화면으로</button></div>' : '') + VIEW[tab](); openKey = keyNow(); slideSync(); brdKeep(); const al = alerts().length; $('#albtn').innerHTML = `<span>미확인 </span>알림: <b>${al}개</b>`; $('#albtn').className = al ? 'on' : ''; /* 화면을 그리면서 본 것으로 바뀐 라인업까지 센다 */
+  $('#view').innerHTML = (peek ? '<div class="peek"><b>일반 선수 화면</b><button data-a="peek">임원진 화면으로</button></div>' : '') + VIEW[tab](); openKey = keyNow(); slideSync(); brdKeep(); const al = alerts().length; $('#albtn').innerHTML = `<span>미확인 </span>알림: <b>${al}개</b>`; $('#albtn').className = al ? 'on' : ''; bdgGo(); /* 화면을 그리면서 본 것으로 바뀐 라인업까지 센다 */
   clearInterval(parkTimer); if ($('#hicv')) hiPlay($('#hicv'), hiNow.clips, null, hiNow.at); else if ($('#park')) { const g = soon(), l = g ? going(g) : playing(), cv = $('#park'), pr = !!g && isPr(g) && !isMatch(g); drawPark(cv, l, 0, pr); if (l.length && !matchMedia('(prefers-reduced-motion:reduce)').matches) { let t = 0; parkTimer = setInterval(() => cv.isConnected ? drawPark(cv, l, performance.now(), pr) : clearInterval(parkTimer), MOD ? 33 : 66); } }
 }
 /* 홈 전광판: 리그 몇 번째 경기인지, 상대, 시간, 집합 시간, 장소와 올해 리그 성적 */
@@ -5049,7 +5049,7 @@ dh(b) { const m = b.dataset.v, L = lineOf(); cur.dh = m; store.set('jw-dh', m); 
   delled(b) { sure(b, () => { act('ledger.del', { id: b.dataset.v }, '삭제 대기로 바꿨습니다. 2일 뒤에 지워지고, 계산에서는 바로 뺐습니다.'); $('#dlg').close(); }); }, ledundo(b) { act('ledger.undo', { id: b.dataset.v }, '삭제를 되돌렸습니다. 다시 계산에 넣었습니다.'); },
   devok(b) { act('dev.ok', { id: b.dataset.v }, '승인했습니다.'); settingsView(); }, devdel(b) { sure(b, () => { act('dev.del', { id: b.dataset.v }, '기기를 내보냈습니다.'); settingsView(); }); },
   pw() { const v = $('#newpw').value; if (v.length < 6) return toast('비밀번호는 6자 이상으로 정해주세요.'); act('pw.change', { pw: v }, '비밀번호를 바꿨습니다.'); $('#newpw').value = ''; },
-  logout(b) { sure(b, async () => { $('#dlg').close(); if (!DEMO && S.push?.on) try { await call('push.off', {}); await (await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription())?.unsubscribe(); } catch { /* 나가는 일이 먼저다 */ } store.set('jw-token', null); gate(); }); },
+  logout(b) { sure(b, async () => { $('#dlg').close(); if (!DEMO && S.push?.on) try { await call('push.off', {}); await (await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription())?.unsubscribe(); } catch { /* 나가는 일이 먼저다 */ } store.set('jw-token', null); bdgOff(); gate(); }); },
   async peek(b) {
     if (DEMO) { $('#dlg').close(); return DO.as(); } if (waiting) return toast('저장하고 있습니다. 잠시 뒤에 다시 눌러주세요.');
     b.disabled = true; const to = !peek;
@@ -5214,7 +5214,7 @@ const pushOf = () => DEMO ? S.pushd ||= { on: false, off: '' } : S.push || { on:
 const pushWhy = () => { const ios = /iPhone|iPad/.test(navigator.userAgent); if (DEMO) return ''; if (inApp()) return '카카오톡이나 밴드 안에서는 알림을 켤 수 없습니다. 사파리나 크롬으로 열어주세요.'; if (ios && !standalone()) return '아이폰은 홈 화면에 추가한 아이콘으로 열어야 알림을 켤 수 있습니다. 사파리에서 "공유"를 누르고 "홈 화면에 추가"를 고른 뒤, 생긴 아이콘으로 다시 열어주세요.'; if (!pushCan()) return ios ? '아이폰 iOS 16.4부터 알림을 켤 수 있습니다. 폰을 업데이트해 주세요.' : '이 브라우저는 알림을 받을 수 없습니다. 크롬으로 열어주세요.'; if (!S.push?.key) return '아직 알림을 쓸 수 없습니다. 단장에게 "초기설정"을 다시 실행해 달라고 하세요.'; return Notification.permission === 'denied' ? '이 폰에서 알림을 막아 두었습니다. 폰 설정에서 이 앱(또는 크롬)의 알림을 허용한 뒤 다시 켜주세요.' : ''; };
 function pushBox() {
   const p = pushOf(), why = pushWhy(), off = p.off ? p.off.split(',') : [], ty = Object.keys(PTYPES9).filter(k => k !== 'staff' || staff()), on = staff() ? playing().filter(x => (DEMO ? S.pushers : S.pushers || []).includes(x.id)) : [];
-  return `${why && !p.on ? `<p class="pwn">${why}</p>` : p.on ? `<p><span class="tag w">켜짐</span> 이 폰으로 알림이 옵니다.</p><div><b>받을 알림</b><div class="ptl">${ty.map(k => `<button type="button" data-a="ptype" data-v="${k}" role="switch" aria-checked="${!off.includes(k)}"><span><b>${PTYPES9[k][0]}</b><br><span class="small mute">${PTYPES9[k][1]}</span></span><i></i></button>`).join('')}</div></div><div class="row"><button type="button" class="btn b2" data-a="ptest">시험 알림 보내기</button><button type="button" class="btn b2" data-a="poff">알림 끄기</button></div>` : `<p>앱을 닫아 두어도 공지, 참석 마감, MVP 투표를 폰 알림으로 받습니다.</p><div class="row"><button type="button" class="btn" data-a="pon">알림 켜기</button></div>`}
+  return `${why && !p.on ? `<p class="pwn">${why}</p>` : p.on ? `<p><span class="tag w">켜짐</span> 이 폰으로 알림이 옵니다. ${DEMO || 'setAppBadge' in navigator ? '홈 화면 아이콘에는 미확인 알림 수가 나옵니다.' : '홈 화면 아이콘에는 확인하지 않은 알림 수가 나옵니다. 갤럭시에서 점만 보이면 폰 설정에서 "앱 아이콘 배지"를 찾아 숫자로 바꿔 주세요. 점만 나오는 폰도 있습니다.'}</p><div><b>받을 알림</b><div class="ptl">${ty.map(k => `<button type="button" data-a="ptype" data-v="${k}" role="switch" aria-checked="${!off.includes(k)}"><span><b>${PTYPES9[k][0]}</b><br><span class="small mute">${PTYPES9[k][1]}</span></span><i></i></button>`).join('')}</div></div><div class="row"><button type="button" class="btn b2" data-a="ptest">시험 알림 보내기</button><button type="button" class="btn b2" data-a="poff">알림 끄기</button></div>` : `<p>앱을 닫아 두어도 공지, 참석 마감, MVP 투표를 폰 알림으로 받습니다.</p><div class="row"><button type="button" class="btn" data-a="pon">알림 켜기</button></div>`}
     <p class="small mute">아침 7시부터 밤 10시까지 옵니다. 일정 변경과 취소는 언제든 옵니다. 답하거나 확인하면 다시 오지 않습니다.</p>${boss() ? `<div><b>아직 안 한 사람에게 다시 알리기</b><div class="chips">${['3', '6', '24', '0'].map(k => `<button type="button" data-a="again" data-v="${k}" aria-pressed="${String(S.team.again ?? 3) === k}">${AGAIN[k]}</button>`).join('')}</div><p class="small mute" style="margin-top:6px">참석과 MVP는 마감까지, 공지와 임원진 할 일은 모두 세 번까지만 알립니다.</p></div>` : ''}${staff() ? `<details class="pon9"><summary class="small">알림을 켠 선수 ${on.length}/${playing().length}명</summary><p class="small mute"><i class="on"></i>켬 <i></i>안 켬</p><ul>${playing().map(x => `<li class="${on.includes(x) ? 'on' : ''}"><i aria-hidden="true"></i>${esc(x.name)}<span class="sr">${on.includes(x) ? ' 켬' : ' 안 켬'}</span></li>`).join('')}</ul></details>` : ''}`;
 }
 const pushView = () => dialog('폰 알림', `${pushBox()}${pushOf().on ? '' : '<div class="row"><button type="button" class="lk" data-a="plater">이 폰에서는 나중에 하기</button></div>'}`), pushRedraw = () => { const d = $('#dlg'), y = d.scrollTop; if (!d.open) return; d.querySelector('h3').textContent === '폰 알림' ? pushView() : settingsView(); d.scrollTop = y; };
@@ -5230,6 +5230,15 @@ async function pushSync() {
   if (DEMO || pushSeen || !S.push?.on || !pushCan()) return; pushSeen = true;
   try { const reg = await navigator.serviceWorker.getRegistration(), sub = Notification.permission === 'granted' && await reg?.pushManager.getSubscription(); if (!sub) { S = keepLogo((await call('push.off', {})).state); return render(); } if (sub.endpoint.slice(-16) !== S.push.ep) S = keepLogo((await call('push.on', { sub: sub.toJSON(), off: S.push.off.split(',').filter(Boolean), url: location.origin + location.pathname })).state); } catch { /* 다음에 열 때 다시 확인한다 */ }
 }
+/* 홈 화면 아이콘의 숫자: 미확인 알림 수와 같게 맞춘다. 무엇을 셌는지 적어 두면, 앱이 닫혀 있을 때 온 알림은 sw.js 가 겹치지 않게 더한다. 아이폰은 알림을 허용한 홈 화면 앱에서만 나오고, 안드로이드는 폰이 남은 알림을 보고 스스로 표시한다 */
+const BKEY = { govote: 'vote', goline: 'line', mvp: 'mvp', gopoll: 'post', post: 'post', feev: 'fee' }; let bdgS = null, bdgL = [], bdgUp = false;
+const bdgList = () => { let w = 0; return alerts().map(([, , a, v]) => BKEY[a] ? BKEY[a] + ':' + v : 'k:warn' + (w++ || '')); };
+const bdgPut = async l => { try { await (await caches.open('rv-1')).put('badge9', new Response(JSON.stringify(l))); await (l.length ? navigator.setAppBadge?.(l.length) : navigator.clearAppBadge?.()); } catch { /* 숫자를 못 띄우는 폰 */ } };
+async function bdgGo(open) {
+  if (DEMO || !S || $('#nav').hidden || !(bdgUp ||= Date.now() - lastAt < 5000)) return; const l = bdgList(), s = JSON.stringify(l), first = bdgS === null; if (s === bdgS && !open) return; const was = bdgL; bdgS = s; bdgL = l; await bdgPut(l);
+  try { const r = await navigator.serviceWorker?.getRegistration(); (await r?.getNotifications() || []).forEach(n => { const g = n.data?.go || '', k = /^(vote|line|mvp|fee|post):/.test(g) ? g : 'k:' + n.tag; if (!l.includes(k) && (open || first || was.includes(k))) n.close(); }); } catch { /* 앱을 열거나 할 일을 끝내면 그 알림을 폰 알림창에서 치운다. 안드로이드는 남은 알림을 세어 아이콘에 표시한다 */ }
+}
+const bdgOff = () => { bdgS = null; bdgL = []; bdgUp = false; if (!DEMO) bdgPut([]); };
 /* 알림을 눌렀을 때 그 화면으로 간다. 예: vote:일정id */
 function goTo(t) {
   const [k, v = ''] = String(t || '').split(':'), b = { dataset: { v } }; if (!S || $('#nav').hidden || !k) return; if ($('#dlg').open) $('#dlg').close(); history.replaceState(null, '', location.pathname);
@@ -5687,7 +5696,7 @@ const HELP = [
     { t: '내 자리 보기', p: ['@board', '표 보기'], n: '라인업이 나오면 알림이 갑니다. 홈의 "라인업" 줄에도 내 타순과 자리가 나옵니다. 야구장 오른쪽 아래에 서 있는 사람은 대기 선수입니다.', g: hN('board', { bv: '' }), s: ['#view [data-a=ltab]', '#nav [data-v=board]'] },
     { t: 'MVP 뽑기', p: ['@home', '-MVP 뽑기', '투표하기'], n: '두 명까지 고릅니다. 경기가 끝나고 24시간 동안만 할 수 있습니다.', g: hN('home'), s: ['.todo [data-a=mvp]'], x: '경기가 끝나면 24시간 동안 홈에 나옵니다.' },
     { t: '연습비 내기', p: ['@home', '-연습비', '송금하기', '입금했어요'], n: '참석한 사람만 냅니다.', g: hN('home'), s: ['.todo [data-a=feev]'], x: '지금은 낼 연습비가 없습니다.' },
-    { t: '폰 알림 켜기', p: ['설정', '-폰 알림', '알림 켜기'], n: '아이폰은 홈 화면에 만든 아이콘으로 열어야 합니다.', g: hS('push'), s: ['dialog [data-a=pon]', 'dialog .acc[data-k=push] summary'] }]],
+    { t: '폰 알림 켜기', p: ['설정', '-폰 알림', '알림 켜기'], n: ['아이폰은 홈 화면에 만든 아이콘으로 열어야 합니다.', '홈 화면 아이콘에 미확인 알림 수가 나옵니다. 갤럭시에서 점만 보이면 폰 설정에서 "앱 아이콘 배지"를 찾아 숫자로 바꿔 주세요.'], g: hS('push'), s: ['dialog [data-a=pon]', 'dialog .acc[data-k=push] summary'] }]],
   ['more', '가끔', 0, '필요할 때 찾아보세요.', [
     { t: '일정 모두 보기', p: ['@sched', '전체일정'], n: '경기, 연습, 행사가 한곳에 나옵니다. 날짜를 누르면 그 일정으로 갑니다.', g: hN('sched', { sched: 'cal' }), s: ['#view .cal'] },
     { t: '연습이나 모임 올리기', p: ['@sched', '연습 및 행사 일정', '연습 추가'], n: '누구나 올릴 수 있습니다. 선수가 올린 일정은 참여율에 들어가지 않습니다.', g: hN('sched', { sched: 'prac' }), s: ['#view [data-a=game][data-k=연습]'] },
@@ -5972,7 +5981,7 @@ async function start(quiet, say) {
   if (DEMO) { let d = null; try { d = JSON.parse(store.get('jw-demo')); } catch { /* 깨진 체험 자료는 버린다 */ } if (d && d.v === SAMPLEV) S = d; else { store.set('jw-demo', null); undoSet(null); freshDemo(); } if (!S.fld || Object.values(S.fld).some(x => !x.t)) fieldFill(); uniFill(); ledSweep(); S.me = { id: bossId(), role: '단장' }; $('#demo').hidden = false; asName(); render(); return alarm(); }
   if (!store.get('jw-token') || !quiet && wantInst()) return gate(); const first = !quiet && !S && showLast(); if (first) document.body.classList.add('fr'); else if (!quiet && !S && !$('#gsc9')) gateBox('<p class="gw9" role="status">구단 소식을 받는 중입니다.</p>');
   try { const r = await call('load', {}); if (r.pending) { dropLast(); if (!quiet) waitView(r.name); return; } clearInterval(pollT); lastAt = Date.now(); offBar(0); setTimeout(boxGo, 0); if ((quiet || first) && waiting) return; if (say) toast('새로 받았습니다.'); const raw = today() + peek + JSON.stringify(r.state); if (quiet && raw === lastRaw && location.hash.length < 3) return alarm(); lastRaw = raw; setS(r.state); keepLast(); try { navigator.storage?.persist?.(); } catch { /* 저장 공간이 모자랄 때 이 앱의 자료를 먼저 지우지 말아 달라고 부탁한다 */ } render(); if (location.hash.length > 2) goTo(decodeURIComponent(location.hash.slice(1))); else alarm(); pushSync(); tutAsk() || pushAsk(); }
-  catch (e) { if (e.code === 'AUTH') { store.set('jw-token', null); return gate(); } if (e.net && S) offBar(quiet ? 2 : 1); if (first) toast(e.message + ' 지금은 지난번에 받은 화면입니다.'); else if (!quiet) gateBox(`<p>${esc(e.message)}</p><button class="btn" data-a="back">다시 열기</button>`); else if (say) toast(e.message); } finally { if (first) document.body.classList.remove('fr'); }
+  catch (e) { if (e.code === 'AUTH') { store.set('jw-token', null); bdgOff(); return gate(); } if (e.net && S) offBar(quiet ? 2 : 1); if (first) toast(e.message + ' 지금은 지난번에 받은 화면입니다.'); else if (!quiet) gateBox(`<p>${esc(e.message)}</p><button class="btn" data-a="back">다시 열기</button>`); else if (say) toast(e.message); } finally { if (first) document.body.classList.remove('fr'); }
 }
 
 /* ---------- 체험용 예시 자료 (실제 선수가 아니다) ---------- */
@@ -6090,12 +6099,12 @@ let openKey = '';
 const keyNow = () => { const g = S && soon(); return g ? g.id + canArrive(g) + isDue(g) : ''; };
 setInterval(() => { if (!document.hidden && $('#nav').hidden === false && ['home','next','sched'].includes(tab) && !$('#dlg').open && openKey !== keyNow()) return render(); const c = $('#cd'); if (!c || document.hidden) return; /* 남은 시간을 맞추고, 일정이 끝나면 다음 일정으로 넘어간다 */ if (!cur.next && soon() && soon().id !== c.dataset.v && !$('#dlg').open) return render(); const g = gameOf(c.dataset.v); if (g) c.textContent = leftText(g); }, 20000);
 showCrest();
-if (!DEMO && 'serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data?.go) start(true).then(() => goTo(e.data.go)); });
+if (!DEMO && 'serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data?.go) start(true).then(() => goTo(e.data.go)); if (e.data?.n) { bdgS = bdgS && '-'; if (idle()) start(true).then(() => bdgGo()); } }); /* 앱을 켜 둔 채 알림이 오면 바로 새로 받는다 */
 if (!DEMO) { /* 홈 화면에 추가했을 때 앱처럼 열리게 한다 */
   document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="레이븐즈"><meta name="theme-color" content="#1b1428">');
   setInterval(() => { if (idle()) start(true); }, 60000); /* 켜 둔 화면에도 새 소식이 오게 1분마다 다시 받는다. 더 자주 받으면 구글 서버의 동시 실행 한도(30건)에 걸리고 배터리도 닳는다 */
   document.addEventListener('click', e => { if (e.target.closest?.('#nav [data-a=tab]')) setTimeout(() => { if (Date.now() - loadAt > 15000 && idle()) start(true); }, 60); }, true); /* 메뉴를 옮길 때도 받는다 */
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !waiting && !$('#dlg').open) start(true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; bdgS = bdgS && '-'; if (S && !waiting && !$('#dlg').open) start(true).then(() => bdgGo(1)); });
 }
 /* 맨 위에서 아래로 당기면 새로고침 */
 let pull = null, ptrOn = 0; const PTRH = 42;
