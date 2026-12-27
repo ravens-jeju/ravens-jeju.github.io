@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>레이븐즈 키우기 시연</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#121a2e">
+<meta property="og:title" content="레이븐즈 키우기 시연"><meta property="og:description" content="팀 비밀번호를 넣으면 시작합니다">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{background:#121a2e}body{margin:0;min-height:100dvh;background:#121a2e;color:#f3efff;font:17px/1.5 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+main{max-width:460px;margin:0 auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.pic{border-radius:18px;overflow:hidden;background:#3a2a55}.pic img{display:block;width:100%;height:auto;image-rendering:pixelated}
+form{background:#17203f;border-radius:18px;padding:18px 16px;display:grid;gap:12px;box-shadow:inset 0 0 0 2px #36437a}label{font-size:18px;font-weight:800;color:#ffd985}
+input{width:100%;font:800 22px/1.2 Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:2px;text-align:center;color:#fff;background:#0b1126;border:2px solid #5c47ad;border-radius:14px;padding:13px 10px}input:focus{outline:3px solid #ffd985;outline-offset:2px}
+button{min-height:58px;border:0;border-radius:16px;font:800 19px Pretendard,"Apple SD Gothic Neo",sans-serif;color:#2b1c05;background:linear-gradient(#ffe5a0,#ffcf63);box-shadow:0 4px 0 #a8701c}button:active{transform:translateY(3px);box-shadow:0 1px 0 #a8701c}button:disabled{opacity:.6}
+p{margin:0;min-height:1.5em;text-align:center;font-size:15px;color:#c6cdf0}p.no{color:#ff9a8a;font-weight:700}
+</style></head><body><main><div class="pic"><img src="door.webp" width="720" height="438" alt="노을 진 야구장에 선 레이븐즈 선수 셋"></div>
+<form id="f"><label for="w">팀 비밀번호</label><input id="w" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><button id="b">들어가기</button><p id="p" role="status"></p></form></main>
+<script>
+/* 게임은 비밀번호로 잠근 파일(game.bin)에 들어 있다. 앞 16바이트는 소금, 다음 12바이트는 시작 값이다. 맞는 비밀번호로만 풀린다. 한 번 풀면 이 폰은 열쇠를 기억한다 */
+(()=>{const V='e66c3abb50',K='rvd1k',$=i=>document.getElementById(i),say=(t,c)=>{$('p').textContent=t;$('p').className=c||''};
+let bin=null;const load=()=>bin||(bin=fetch('game.bin?v='+V).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Uint8Array(b)).catch(e=>{bin=null;throw e})),
+ raw=async(w,s)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(w),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:600000},k,256))},
+ open7=async(r,d)=>{const k=await crypto.subtle.importKey('raw',r,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)))},
+ go=h=>{document.open();document.write(h);document.close()};
+/* 앱 알림을 눌렀을 때 이 화면이 열려 있으면 앱으로 보낸다 */
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)location.href='../#'+encodeURIComponent(e.data.go)});
+$('f').onsubmit=async e=>{e.preventDefault();const w=$('w').value.trim().toUpperCase();if(!w)return;$('b').disabled=true;say('여는 중입니다');let d;try{d=await load()}catch(x){say('게임을 받지 못했습니다. 신호를 확인하고 다시 눌러 주세요.','no');$('b').disabled=false;return}
+ try{const r=await raw(w,d.slice(0,16)),h=await open7(r,d);try{localStorage.setItem(K,btoa(String.fromCharCode(...r)))}catch(x){}go(h)}catch(x){say('비밀번호가 다릅니다.','no');$('b').disabled=false;$('w').select()}};
+(async()=>{load().catch(()=>0);let k=null;try{k=localStorage.getItem(K)}catch(e){}if(!k)return;$('b').disabled=true;say('여는 중입니다');try{const d=await load();go(await open7(Uint8Array.from(atob(k),c=>c.charCodeAt(0)),d))}catch(e){say('');$('b').disabled=false}})()})();
+</script></body></html>
