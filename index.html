@@ -2265,7 +2265,7 @@ class Park {
       const u = x + .5 - VX, r = Math.abs(u) / bw, k = (r - 1) / Z, yT = r > 1 ? WT - WT * k : WT, yB = r > 1 ? FY + (H - FY) * k : FY;
       if (y < yT) { /* 천장: 가로 도리와 앞뒤로 뻗은 보, 엇갈린 가새 */
         const s = 1 + Z * (WT - y) / WT, X = u / s, q = (1 / s - 1 / (1 + Z)) / (1 - 1 / (1 + Z)), pj = (q * 6 + .5) % 1, bx = (X + 460) % 46; let m = 'roof', v = .28 + pool(X, s, .3) + ((X + 460) % 6 < .8 ? -.07 : 0);
-        const t = q * 3 % 1, z = bx / 46; if (Math.abs(z - (Math.floor(q * 3) & 1 ? t : 1 - t)) < .018) { m = 'steel'; v = .26; } if (pj < .1) { m = 'steel'; v = pj < .05 ? .4 : .24; } if (bx < 3) { m = 'steel'; v = bx < 1 ? .52 : .36; } dot(x, y, m, v);
+        const t = q * 3 % 1, z = bx / 46; if (Math.abs(z - (Math.floor(q * 3) & 1 ? t : 1 - t)) < .018) { m = 'steel'; v = .26; } if (pj < .1) { m = 'steel'; v = pj < .05 ? .4 : .24; } if (bx < 3) { m = 'steel'; v = bx < 1 ? .52 : .36; } if (y < 4) b.put(x, y, R.roof[1]); /* 화면 맨 위의 띠가 이 색을 따라간다 */ else dot(x, y, m, v);
       } else if (y >= yB) { /* 인조 잔디 */
         const s = 1 + Z * (y - FY) / (H - FY), X = u / s, n = hash(x, y, 5); let v = .36 + pool(X, s, .24) + (n < .07 ? -.1 : n > .95 ? .09 : 0) - .16 * Math.exp(-(((y - FY) / 5) ** 2)) - (Math.abs((X + 460) % 58 - 29) < .6 ? .06 : 0) - .1 * clamp((r - .7) / .5); dot(x, y, 'turf', v);
       } else { /* 벽 */
