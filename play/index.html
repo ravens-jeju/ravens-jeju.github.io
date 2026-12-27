@@ -14,7 +14,7 @@ p{margin:0;min-height:1.5em;text-align:center;font-size:15px;color:#c6cdf0}p.no{
 <form id="f"><label for="w">팀 비밀번호</label><input id="w" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><button id="b">들어가기</button><p id="p" role="status"></p></form></main>
 <script>
 /* 게임은 비밀번호로 잠근 파일(game.bin)에 들어 있다. 앞 16바이트는 소금, 다음 12바이트는 시작 값이다. v.txt 는 가장 새 판의 번호다. 맞는 비밀번호로만 풀린다. 한 번 풀면 이 폰은 열쇠를 기억한다 */
-(()=>{const V='113a75bcf3',K='rvd1k',$=i=>document.getElementById(i),say=(t,c)=>{$('p').textContent=t;$('p').className=c||''};
+(()=>{const V='5bf796a3a0',K='rvd1k',$=i=>document.getElementById(i),say=(t,c)=>{$('p').textContent=t;$('p').className=c||''};
 let bin=null;const load=()=>bin||(bin=fetch('v.txt?n='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).catch(()=>V).then(v=>fetch('game.bin?v='+(/^[a-z0-9]{10}$/.test(v.trim())?v.trim():V))).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Uint8Array(b)).catch(e=>{bin=null;throw e})),
  raw=async(w,s)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(w),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:600000},k,256))},
  open7=async(r,d)=>{const k=await crypto.subtle.importKey('raw',r,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)))},
