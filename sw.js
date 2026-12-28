@@ -17,11 +17,13 @@ self.addEventListener('fetch', e => {
 /* 홈 화면 아이콘의 숫자: 앱이 적어 둔 미확인 알림에 새로 온 것을 더한다. 같은 일을 다시 알린 것은 한 번만 센다. 앱을 열면 앱이 다시 맞춘다 */
 const BDG = HOME + 'badge9'; let bq = Promise.resolve();
 const bdgAdd = k => bq = bq.then(async () => { const c = await caches.open(KEEP), r = await c.match(BDG), l = r ? await r.json() : []; if (!l.includes(k)) { l.push(k); await c.put(BDG, new Response(JSON.stringify(l))); } await self.navigator.setAppBadge?.(l.length); }).catch(() => 0);
+/* 알림의 모양: 종류마다 앞에 그림글자를 붙이고 길게 떤다. 큰 그림, 단추, 떨림은 안드로이드에서만 나온다 */
+const EMO = { notice: '📢', new: '📣', vote: '⚾', line: '📋', mvp: '🏆', game: '📅', fee: '💰', rec: '🏅', staff: '🔔', safe: '🔐' };
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { /* 풀지 못한 알림도 그냥 넘기지 않는다. 아이폰은 보이지 않는 알림이 쌓이면 알림을 끊는다 */ }
-  e.waitUntil(self.registration.showNotification(d.t || '새 알림이 있습니다', { body: d.b || '앱을 열어 확인해 주세요.', icon: 'icon.png', badge: 'icon.png', tag: d.k || 'jw', renotify: true, data: { go: d.g || '' } })
+  e.waitUntil(self.registration.showNotification((EMO[d.y] ? EMO[d.y] + ' ' : '') + (d.t || '새 알림이 있습니다'), { body: d.b || '앱을 열어 확인해 주세요.', icon: 'icon.png', badge: 'badge.png', tag: d.k || 'jw', renotify: true, vibrate: [300, 150, 300, 150, 600], requireInteraction: ['new', 'vote', 'notice'].includes(d.y), timestamp: Date.now(), ...(['new', 'vote'].includes(d.y) ? { image: 'push-vote.png', actions: [{ action: 'go', title: '지금 답하기' }] } : d.g ? { actions: [{ action: 'go', title: '열어 보기' }] } : {}), data: { go: d.g || '' } })
     .then(() => bdgAdd(/^(vote|line|mvp|fee|post):/.test(d.g || '') ? d.g : 'k:' + (d.k || 'jw')))
-    .then(() => self.clients.matchAll({ type: 'window' })).then(l => l.forEach(c => c.postMessage({ n: 1 }))));
+    .then(() => self.clients.matchAll({ type: 'window' })).then(l => l.forEach(c => c.postMessage({ n: 1, t: d.t || '', b: d.b || '', g: d.g || '', y: d.y || '' }))));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const go = e.notification.data?.go || '';
